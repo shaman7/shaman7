@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Мост Tuya → MQTT на ESP32-C3">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#07101a"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2d333b"/><stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#58a6ff" stop-opacity="0.32"/><stop offset="1" stop-color="#58a6ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowG" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#39d353" stop-opacity="0.28"/><stop offset="1" stop-color="#39d353" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8b949e" stroke-opacity="0.08"/>
+    </pattern>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <ellipse cx="400" cy="250" rx="330" ry="240" fill="url(#glowB)"/>
+  <ellipse cx="640" cy="140" rx="220" ry="200" fill="url(#glowG)"/>
+
+  <!-- data path -->
+  <path d="M186 250 H310" stroke="#58a6ff" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round"/>
+  <path d="M490 250 H590" stroke="#39d353" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round"/>
+
+  <!-- smart plug -->
+  <g filter="url(#sh)" transform="translate(50 140)">
+    <rect x="0" y="0" width="140" height="220" rx="26" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+    <rect x="24" y="24" width="92" height="92" rx="20" fill="#0d1117" stroke="#8b949e" stroke-opacity="0.4"/>
+    <circle cx="54" cy="64" r="7" fill="#30363d"/><circle cx="86" cy="64" r="7" fill="#30363d"/>
+    <rect x="66" y="78" width="8" height="20" rx="4" fill="#30363d"/>
+    <circle cx="70" cy="144" r="12" fill="#58a6ff"/>
+    <circle cx="70" cy="144" r="20" fill="none" stroke="#58a6ff" stroke-opacity="0.4"/>
+    <text x="70" y="190" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#8b949e">Tuya</text>
+  </g>
+
+  <!-- ESP32-C3 chip -->
+  <g filter="url(#sh)" transform="translate(312 170)">
+    <g fill="#8b949e">
+      <rect x="24" y="-16" width="12" height="22" rx="4"/><rect x="54" y="-16" width="12" height="22" rx="4"/><rect x="84" y="-16" width="12" height="22" rx="4"/><rect x="114" y="-16" width="12" height="22" rx="4"/><rect x="144" y="-16" width="12" height="22" rx="4"/>
+      <rect x="24" y="154" width="12" height="22" rx="4"/><rect x="54" y="154" width="12" height="22" rx="4"/><rect x="84" y="154" width="12" height="22" rx="4"/><rect x="114" y="154" width="12" height="22" rx="4"/><rect x="144" y="154" width="12" height="22" rx="4"/>
+      <rect x="-16" y="34" width="22" height="12" rx="4"/><rect x="-16" y="64" width="22" height="12" rx="4"/><rect x="-16" y="94" width="22" height="12" rx="4"/><rect x="-16" y="124" width="22" height="12" rx="4"/>
+      <rect x="154" y="34" width="22" height="12" rx="4"/><rect x="154" y="64" width="22" height="12" rx="4"/><rect x="154" y="94" width="22" height="12" rx="4"/><rect x="154" y="124" width="22" height="12" rx="4"/>
+    </g>
+    <rect x="0" y="0" width="160" height="160" rx="22" fill="url(#chip)" stroke="#58a6ff" stroke-opacity="0.5" stroke-width="2"/>
+    <rect x="28" y="34" width="104" height="60" rx="12" fill="#0d1117" stroke="#58a6ff" stroke-opacity="0.35"/>
+    <text x="80" y="62" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="700" fill="#58a6ff">ESP32</text>
+    <text x="80" y="82" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#8b949e">C3 · bridge</text>
+    <circle cx="56" cy="124" r="7" fill="#39d353"/>
+    <rect x="76" y="118" width="54" height="12" rx="6" fill="#21262d"/>
+    <text x="80" y="148" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#8b949e">web · NVS · OTA</text>
+  </g>
+
+  <!-- MQTT / Home Assistant panel -->
+  <g filter="url(#sh)" transform="translate(596 120)">
+    <rect x="0" y="0" width="160" height="260" rx="20" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+    <path d="M44 74 a22 22 0 0 1 26 -28 a28 28 0 0 1 52 4 a20 20 0 0 1 12 36 h-86 a16 16 0 0 1 -4 -12Z" fill="#0d1117" stroke="#39d353" stroke-width="2.5"/>
+    <text x="80" y="128" text-anchor="middle" font-family="Consolas, monospace" font-size="16" font-weight="700" fill="#39d353">MQTT</text>
+    <text x="80" y="150" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#8b949e">Home Assistant</text>
+    <g transform="translate(28 178)">
+      <rect x="0" y="0" width="104" height="12" rx="6" fill="#21262d"/><rect x="0" y="0" width="78" height="12" rx="6" fill="#39d353"/>
+      <rect x="0" y="24" width="104" height="12" rx="6" fill="#21262d"/><rect x="0" y="24" width="56" height="12" rx="6" fill="#58a6ff"/>
+      <rect x="0" y="48" width="104" height="12" rx="6" fill="#21262d"/><rect x="0" y="48" width="88" height="12" rx="6" fill="#39d353"/>
+    </g>
+  </g>
+
+  <!-- QR corner -->
+  <g transform="translate(92 388)" opacity="0.9">
+    <rect x="0" y="0" width="56" height="56" rx="8" fill="#0d1117" stroke="#58a6ff" stroke-opacity="0.5"/>
+    <g fill="#58a6ff">
+      <rect x="10" y="10" width="14" height="14" rx="2"/><rect x="32" y="10" width="14" height="14" rx="2"/><rect x="10" y="32" width="14" height="14" rx="2"/>
+    </g>
+    <g fill="#0d1117">
+      <rect x="14" y="14" width="6" height="6"/><rect x="36" y="14" width="6" height="6"/><rect x="14" y="36" width="6" height="6"/>
+    </g>
+    <g fill="#58a6ff" opacity="0.8">
+      <rect x="32" y="32" width="6" height="6"/><rect x="40" y="40" width="8" height="8" rx="1"/><rect x="32" y="44" width="4" height="4"/>
+    </g>
+  </g>
+
+  <g fill="#39d353" opacity="0.65">
+    <circle cx="270" cy="110" r="4"/><circle cx="736" cy="420" r="3"/><circle cx="270" cy="410" r="3"/>
+  </g>
+</svg>

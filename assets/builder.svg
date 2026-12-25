@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Конструктор модульных проектов">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#07101a"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#58a6ff"/><stop offset="1" stop-color="#1f6feb"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#39d353"/><stop offset="1" stop-color="#1a7f37"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffa657"/><stop offset="1" stop-color="#f0883e"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d2a8ff"/><stop offset="1" stop-color="#a371f7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#58a6ff" stop-opacity="0.3"/><stop offset="1" stop-color="#58a6ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8b949e" stroke-opacity="0.08"/>
+    </pattern>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <ellipse cx="400" cy="250" rx="360" ry="250" fill="url(#glow)"/>
+
+  <!-- central project box (isometric-ish) -->
+  <g filter="url(#sh)" transform="translate(520 150)">
+    <rect x="0" y="0" width="220" height="200" rx="24" fill="#0d1117" stroke="#58a6ff" stroke-opacity="0.5" stroke-width="2"/>
+    <rect x="22" y="22" width="176" height="34" rx="10" fill="#161b22" stroke="#30363d"/>
+    <circle cx="42" cy="39" r="5" fill="#39d353"/>
+    <text x="56" y="44" font-family="Consolas, monospace" font-size="13" fill="#e6edf3">project</text>
+    <g transform="translate(24 76)">
+      <rect x="0" y="0" width="64" height="44" rx="10" fill="#161b22" stroke="#30363d"/>
+      <text x="32" y="27" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#58a6ff">Wi-Fi</text>
+      <rect x="76" y="0" width="64" height="44" rx="10" fill="#161b22" stroke="#30363d"/>
+      <text x="108" y="27" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#39d353">MQTT</text>
+      <rect x="0" y="56" width="64" height="44" rx="10" fill="#161b22" stroke="#30363d"/>
+      <text x="32" y="83" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#ffa657">OTA</text>
+      <rect x="76" y="56" width="64" height="44" rx="10" fill="#161b22" stroke="#30363d"/>
+      <text x="108" y="83" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#d2a8ff">UI</text>
+    </g>
+    <path d="M46 142 h128" stroke="#21262d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M46 142 h84" stroke="#39d353" stroke-width="4" stroke-linecap="round"/>
+    <text x="24" y="178" font-family="Consolas, monospace" font-size="11" fill="#8b949e">build · checks · manifest</text>
+  </g>
+
+  <!-- incoming modules left -->
+  <g filter="url(#sh)">
+    <g transform="translate(64 78)">
+      <rect x="0" y="0" width="150" height="66" rx="16" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+      <rect x="14" y="17" width="32" height="32" rx="9" fill="url(#blue)"/>
+      <text x="58" y="30" font-family="Consolas, monospace" font-size="13" fill="#e6edf3">audit</text>
+      <text x="58" y="48" font-family="Consolas, monospace" font-size="10" fill="#8b949e">ZIP · HTML · files</text>
+    </g>
+    <g transform="translate(94 170)">
+      <rect x="0" y="0" width="150" height="66" rx="16" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+      <rect x="14" y="17" width="32" height="32" rx="9" fill="url(#green)"/>
+      <text x="58" y="30" font-family="Consolas, monospace" font-size="13" fill="#e6edf3">catalog</text>
+      <text x="58" y="48" font-family="Consolas, monospace" font-size="10" fill="#8b949e">modules · contracts</text>
+    </g>
+    <g transform="translate(64 262)">
+      <rect x="0" y="0" width="150" height="66" rx="16" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+      <rect x="14" y="17" width="32" height="32" rx="9" fill="url(#orange)"/>
+      <text x="58" y="30" font-family="Consolas, monospace" font-size="13" fill="#e6edf3">plan</text>
+      <text x="58" y="48" font-family="Consolas, monospace" font-size="10" fill="#8b949e">profile · resolve</text>
+    </g>
+    <g transform="translate(100 354)">
+      <rect x="0" y="0" width="150" height="66" rx="16" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+      <rect x="14" y="17" width="32" height="32" rx="9" fill="url(#purple)"/>
+      <text x="58" y="30" font-family="Consolas, monospace" font-size="13" fill="#e6edf3">generate</text>
+      <text x="58" y="48" font-family="Consolas, monospace" font-size="10" fill="#8b949e">prototype · module</text>
+    </g>
+  </g>
+
+  <!-- connecting lines -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M214 111 C330 111 360 170 520 170" stroke="#58a6ff" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="8 8"/>
+    <path d="M244 203 C360 203 400 230 520 230" stroke="#39d353" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="8 8"/>
+    <path d="M214 295 C340 295 390 280 520 280" stroke="#ffa657" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="8 8"/>
+    <path d="M250 387 C360 387 410 330 520 320" stroke="#d2a8ff" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="8 8"/>
+  </g>
+
+  <!-- gear -->
+  <g transform="translate(404 76)" opacity="0.9">
+    <circle cx="0" cy="0" r="22" fill="none" stroke="#58a6ff" stroke-width="8" stroke-dasharray="10 7"/>
+    <circle cx="0" cy="0" r="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+  </g>
+
+  <g fill="#58a6ff" opacity="0.7">
+    <circle cx="770" cy="88" r="4"/><circle cx="30" cy="462" r="3"/><circle cx="762" cy="450" r="3"/>
+  </g>
+</svg>
