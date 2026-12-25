@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>shaman7 — проекты</title>
-  <meta name="description" content="Проекты shaman7: прошивки ESP32/ESP8266, умный дом, MQTT, дашборды и инструменты разработки." />
+  <meta name="description" content="Проекты shaman7: прошивки ESP32/ESP8266, умный дом, MQTT, ретро-радио, настольные часы, дашборды и инструменты разработки." />
   <meta name="theme-color" content="#0d1117" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <style>
@@ -698,16 +698,16 @@
         <h1 id="hero-title">Проекты <span class="grad">shaman7</span></h1>
         <p class="lead">
           Прошивки для ESP32 и ESP8266, интеграции для умного дома, MQTT-телеметрия,
-          веб-дашборды и инструменты автоматизации. Железо, брокер и интерфейс работают как единая система.
+          веб-дашборды, ретро-радио и инструменты автоматизации. Железо, брокер и интерфейс работают как единая система.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#public">Смотреть проекты ↓</a>
           <a class="btn btn-ghost" href="https://github.com/shaman7" target="_blank" rel="noopener">Профиль на GitHub ↗</a>
         </div>
         <div class="stats" role="list">
-          <div class="stat" role="listitem"><b>9</b><span>проектов</span></div>
+          <div class="stat" role="listitem"><b>11</b><span>проектов</span></div>
           <div class="stat" role="listitem"><b>2</b><span>публичных</span></div>
-          <div class="stat" role="listitem"><b>7</b><span>приватных</span></div>
+          <div class="stat" role="listitem"><b>9</b><span>приватных</span></div>
           <div class="stat" role="listitem"><b>ESP32 · Python · JS</b><span>основной стек</span></div>
         </div>
       </div>
@@ -810,15 +810,51 @@
           <h2 id="private-title">Приватные проекты</h2>
           <p>Рабочие проекты по прошивкам, умному дому и инструментам разработки. Исходники не опубликованы — здесь только краткий обзор.</p>
         </div>
-        <span class="count-pill">7 проектов</span>
+        <span class="count-pill">9 проектов</span>
       </div>
 
       <div class="privacy-note reveal">
         <span class="ico" aria-hidden="true">◆</span>
-        <span>Названия репозиториев и ссылки на приватные проекты не публикуются. Описания — обзорные, без внутренних деталей.</span>
+        <span>Ссылки на приватные репозитории не публикуются. Здесь только обзорные описания и иллюстрации — без внутренних деталей.</span>
       </div>
 
       <div class="private-grid">
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/auna.svg" alt="Иллюстрация: AUNA ONE — винтажное ретро-радио с латунной шкалой и VU-метрами" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span><span class="badge mono">v2.9.3</span></div>
+          </div>
+          <div class="body">
+            <h3>AUNA ONE — Pro Retro Radio</h3>
+            <p class="tagline">
+              Винтажное веб-радио целиком в одном HTML-файле: онлайн-станции и поиск по каталогу
+              Radio-Browser, 10-полосный эквалайзер, «ламповая» обработка, стрелочные VU-метры,
+              таймер сна и связь с ESP32 по WebSocket.
+            </p>
+            <div class="tags">
+              <span class="tag">HTML5</span><span class="tag">JavaScript</span><span class="tag">Web Audio API</span><span class="tag">WebSocket</span><span class="tag">Single-file</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/smartclock.svg" alt="Иллюстрация: SmartClock-OSS — настольные часы с экраном 240×240 и страницей настроек на телефоне" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span><span class="badge mono">v1.4.0</span></div>
+          </div>
+          <div class="body">
+            <h3>SmartClock-OSS — прошивка для часов SD Pro</h3>
+            <p class="tagline">
+              Альтернативная прошивка для настольных часов Smart Weather Clock SD Pro на ESP8266:
+              семь циферблатов, погода и прогноз без API-ключа, свои фото, веб-страница настроек
+              на русском и обновление через штатную страницу часов.
+            </p>
+            <div class="tags">
+              <span class="tag">ESP8266</span><span class="tag">C++ / Arduino</span><span class="tag">PlatformIO</span><span class="tag">TFT 240×240</span><span class="tag">OTA</span><span class="tag">Home Assistant</span>
+            </div>
+          </div>
+        </article>
+
         <article class="project reveal">
           <div class="thumb">
             <img src="assets/tuya.svg" alt="Иллюстрация: мост Tuya → MQTT на ESP32-C3" loading="lazy" width="640" height="400" />
