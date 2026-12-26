@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Проект 12 — BMS-CYD · DEMO</title>
+    <link rel="stylesheet" href="styles.css?v=portfolio-demo-1">
+    <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%2316a34a'/><text x='32' y='28' text-anchor='middle' dominant-baseline='middle' fill='%23ffffff' font-family='Helvetica, Arial, sans-serif' font-weight='700' font-size='16'>DEM</text><text x='32' y='44' text-anchor='middle' dominant-baseline='middle' fill='%23ffffff' font-family='Helvetica, Arial, sans-serif' font-weight='700' font-size='16'>SRV</text><text x='32' y='60' text-anchor='middle' dominant-baseline='middle' fill='%23ffffff' font-family='Helvetica, Arial, sans-serif' font-weight='700' font-size='16'>CLN</text></svg>" type="image/svg+xml">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        @keyframes flash-yellow {
+            0% { background-color: rgba(255, 235, 59, 0.5); border-color: #fdd835; }
+            100% { background-color: transparent; border-color: rgba(255,255,255,0.2); }
+        }
+        .highlight-flash {
+            animation: flash-yellow 1.5s ease-out;
+        }
+        @keyframes pulse-highlight {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0.5; }
+        }
+        .input-error {
+            border-color: #f85149 !important;
+            background-color: rgba(248, 81, 73, 0.05) !important;
+            box-shadow: 0 0 0 2px rgba(248, 81, 73, 0.2) !important;
+            outline: none;
+        }
+        .field-error {
+            color: #f85149;
+            font-size: 11px;
+            margin-top: 2px;
+            display: block;
+            font-weight: 500;
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="scale-wrapper">
+    <div class="container">
+        <div id="dash">
+        <div class="section top-status-bar">
+                <div class="top-status-item screen-width-block"><span class="top-status-label">W</span><span id="screenWidthValue" class="top-status-value">000</span></div>
+                <div class="top-status-item"><span class="top-status-label">RSSI</span><span id="footer_rssi" class="top-status-value">-00</span></div>
+                <div class="top-status-item"><span class="top-status-label">CPU</span><span id="footer_cpu" class="top-status-value">00%</span></div>
+                <div class="top-status-item"><span class="top-status-label">RAM</span><span id="footer_mem" class="top-status-value">000/000 KB</span></div>
+                <div class="top-status-item"><span class="top-status-label">UP</span><span id="footer_uptime" class="top-status-value">00:00:00</span></div>
+        </div>
+        <div class="section">
+            <div class="led-card clickable" title="Open Settings" style="display: flex; justify-content: space-around; align-items: center; padding: 6px 5px; position: relative; min-height: 42px;">
+                <div style="flex: 1.2; text-align: center; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <span id="mqtt-status-text" class="led-num" style="font-size:14px; font-family:inherit; display:block;">MQTT</span>
+                    <span class="led-lbl">BMS Link</span>
+                </div>
+                <div style="flex: 1; text-align: center; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <span id="v-val" class="led-num" style="font-size:18px; color:var(--led-v); display:block;">0.00</span>
+                    <span class="led-lbl">Voltage</span>
+                </div>
+                <div style="flex: 1; text-align: center;">
+                    <span id="soc-val" class="led-num" style="font-size:18px; color:var(--accent); display:block;">0%</span>
+                    <span class="led-lbl">Battery SOC</span>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="led-card" style="display: flex; justify-content: space-around; align-items: center; padding: 6px 5px; min-height: 42px;">
+                <div style="flex: 1; text-align: center; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <span id="current-val" class="led-num" style="font-size:18px; color:var(--led-a); display:block;">0.00A</span>
+                    <span class="led-lbl">Current</span>
+                </div>
+                <div style="flex: 1; text-align: center; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <span id="power-val" class="led-num" style="font-size:18px; color:#bc8cff; display:block;">0.00W</span>
+                    <span class="led-lbl">Power</span>
+                </div>
+                <div style="flex: 1; text-align: center;">
+                    <span id="delta-val" class="led-num" style="font-size:18px; color:#79e6ff; display:block;">0.000</span>
+                    <span class="led-lbl">Cell Delta</span>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="battery-row">
+                <div class="battery-body">
+                    <div class="battery-fill batt-fill" id="batt-fill"></div>
+                    <div class="v-main"><span id="v-val-main" class="v-val">00.00</span> <span id="soc-val-main" class="p-sub soc-val">00%</span></div>
+                </div>
+                <div class="battery-body">
+                    <div class="battery-fill batt-fill"></div>
+                    <div class="v-main"><span id="time-val" class="v-val">00.00</span> <span id="time-label" class="p-sub"></span></div>
+                </div>
+            </div>
+            <div class="pills">
+                <button id="charge-pill" class="pill" type="button" title="Toggle charge">CHARGE</button>
+                <div id="balance-pill" class="pill">BALANCE</div>
+                <button id="dischg-pill" class="pill" type="button" title="Toggle discharge">DISCHG</button>
+            </div>
+       </div>
+        <div class="section">
+            <div class="power-grid two-cols">
+                 <div class="led-card clickable" title="Tap to reset charged energy"><span id="energy-charged-val" class="led-num">0.00Wh</span><span class="led-lbl">Energy IN</span></div>                
+                <div class="led-card clickable" title="Tap to reset consumed energy"><span id="energy-consumed-val" class="led-num">0.00Wh</span><span class="led-lbl">Energy OUT</span></div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="temp-sensors-grid">
+                <div class="temp-sensor-card temp-chip-mos">
+                    <span id="temp-mos-main" class="temp-sensor-val">0°C</span>
+                    <span class="temp-sensor-lbl">MOS</span>
+                </div>
+                <div class="temp-sensor-card temp-chip-bat">
+                    <span id="temp-bat-main" class="temp-sensor-val">0°C</span>
+                    <span class="temp-sensor-lbl">BAT</span>
+                </div>
+                <div class="temp-sensor-card temp-chip-box">
+                    <span id="temp-box-main" class="temp-sensor-val">0°C</span>
+                    <span class="temp-sensor-lbl">Box</span>
+                </div>
+            </div>
+        </div>
+            <div class="section empty-section" id="spacerSection" style="min-height:12px; padding:6px; margin:6px 0; display:block;">
+                <div class="mini-battery-grid">
+                    <div class="batt-container">
+                        <div class="batt-body">
+                            <div class="batt-fill"></div>
+                            <div class="batt-segments">
+                                <div class="segment-line"></div><div class="segment-line"></div><div class="segment-line"></div>
+                                <div class="segment-line"></div><div class="segment-line"></div><div class="segment-line"></div>
+                                <div class="segment-line"></div>
+                            </div>
+                            <span class="batt-val">0.000</span>
+                            <div class="batt-tip"></div>
+                            <div class="batt-label"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <div class="chart-wrapper">
+                    <canvas id="cellsChart" width="800" height="240"></canvas>
+                </div>
+                <div class="summary-extra" id="extra-summary"></div>
+                <div id="chartPeriodSelector" class="chart-period-selector">
+                    <button class="period-btn active" data-period="0">1 min</button>
+                    <button class="period-btn" data-period="1">3 min</button>
+                    <button class="period-btn" data-period="2">5 min</button>
+                    <button class="period-btn" data-period="3">10 min</button>
+                    <button id="scaleModeBtn" class="period-btn" type="button" title="Toggle chart scale mode">Scale: Auto</button>
+                </div>
+            </div>
+    </div>
+    <div id="settingsPanelRoot" class="settings-panel">
+        <div class="settings-header">
+            <h2>Settings</h2>
+        </div>
+        <div class="settings-tabs">
+            <div class="settings-tab active" data-tab="mqtt">Mode</div>
+            <div class="settings-tab" data-tab="display">TFT</div>
+            <div class="settings-tab" data-tab="battery">Battery</div>
+            <div class="settings-tab" data-tab="device">System</div>
+            <div class="settings-tab" data-tab="help">?</div>
+        </div>
+    <div class="settings-contents">
+        <div id="tab-mqtt" class="settings-section active">
+            <div class="settings-card">
+                <div class="card-body">
+                    <form id="mqttForm">
+                        <div class="ha-row mqtt-stack-12">
+                            <div class="comm-group" id="commGroupMode">
+                                <div class="comm-group-title">ESP Mode <span id="unsavedMode" class="unsaved-dot hidden">unsaved</span></div>
+                                <div class="row-center-8">
+                                    <select id="workMode" data-key="workMode">
+                                        <option value="0">0 - Demo</option>
+                                        <option value="1">1 - JK BMS</option>
+                                        <option value="2">2 - TFT MQTT</option>
+                                        <option id="bleModeOption" value="3">3 - BLE</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- BLE Device Scan Results -->
+                            <div class="comm-group" id="bleScanGroup" style="display:none;">
+                                <div class="comm-group-title">BLE Devices</div>
+                                <div class="row-center-8 ble-mac-row">
+                                    <label for="bleBmsAddress" class="small">BMS MAC</label>
+                                    <input id="bleBmsAddress" class="flex-1" type="text" maxlength="17" value="" placeholder="AA:BB:CC:DD:EE:FF">
+                                </div>
+                                <div class="row-center-8 ble-actions-row">
+                                    <button id="bleScanButton" class="btn compact" type="button" title="Scan BLE devices">Scan</button>
+                                    <button class="btn compact" type="button">Save</button>
+                                </div>
+                                <div id="blePeersList" class="ble-scan-list muted">Нажмите Scan для поиска BLE устройств</div>
+                            </div>
+                            <div class="comm-group" id="commGroupMqtt">
+                                <div class="comm-group-title">MQTT <span id="unsavedMqtt" class="unsaved-dot hidden">unsaved</span></div>
+                                <div class="row-center-8">
+                                    <label class="small label-mqtt-interval">Period (s)</label>
+                                    <input id="mqttPublishInterval" data-key="mqttPublishInterval" class="mqtt-interval" type="number" min="10" value="15">
+                                    <div id="errMqttPeriod" class="field-error hidden"></div>
+                                </div>
+                            <div class="w-full col-gap-8">
+                                <div class="w-full row-center-8">
+                                    <div class="field-col-2">
+                                        <div class="row-center-8 host-inline-row">
+                                            <label class="small">Host</label>
+                                            <input id="mqttHost" data-key="mqttHost" type="text" placeholder="broker.emqx.io" value="broker.emqx.io">
+                                        </div>
+                                        <div id="errMqttHost" class="field-error hidden"></div>
+                                    </div>
+                                    <div class="field-col-1">
+                                        <div class="row-center-8 port-inline-row">
+                                            <label class="small">Port</label>
+                                            <input id="mqttPort" data-key="mqttPort" type="number" min="1883" max="65535" value="1883">
+                                        </div>
+                                        <div id="errMqttPort" class="field-error hidden"></div>
+                                    </div>
+                                </div>
+                                <!-- User and password -->
+                                <div class="w-full row-gap-8">
+                                    <div class="flex-1">
+                                        <div class="row-center-8 user-inline-row">
+                                            <label class="small">User</label>
+                                            <input id="mqttUser" data-key="mqttUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+                                        </div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="row-center-8 pass-inline-row">
+                                            <label class="small">Pass</label>
+                                            <input id="mqttPass" data-key="mqttPass" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Topic -->
+                                <div class="w-full row-center-8 topic-inline-row">
+                                    <label class="small label-topic">Topic</label>
+                                    <input id="mqttTopic" data-key="mqttTopic" class="mqtt-topic-input" type="text" placeholder="home/bms/device1" value="shaman/bms">
+                                    <div id="errMqttTopic" class="field-error hidden"></div>
+                                </div>
+                            </div>
+                            <div class="row-center-8 mqtt-test-row">
+                                <button class="btn compact" type="button">Test MQTT</button>
+                            </div>
+                            </div>
+                            <div class="btn-grid two-cols mqtt-actions-row">
+                                <button class="btn save-btn" type="button" title="Save">Save</button>
+                                <button class="btn cancel-btn" type="button" title="Cancel">Cancel</button>
+                            </div>
+                            <div class="comm-mini-log" id="commMiniLog">
+                                <div id="commActivityLog" class="comm-log-list"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+            <div id="tab-display" class="settings-section">
+                <div class="settings-card">
+                    <div class="card-body">
+                        <form id="displaySettingsForm" class="mqtt-stack-12">
+                        <div class="comm-group mode-theme-2" id="displayCommGroup">
+                        <div class="comm-group-title">Display</div>
+                        <div class="form-row">
+                            <label class="small label-brightness">Backlight brightness</label>
+                            <div class="row-center-8">
+                                <input id="dispBrightness" data-key="brightness" type="range" min="0" max="100" value="50">
+                                <span id="dispBrightnessVal" class="small">50%</span>
+                            </div>
+                        </div>
+                        <div class="form-row display-toggle-row">
+                            <label class="small" for="dispRotationChk">Rotation</label>
+                            <input id="dispRotationChk" type="checkbox" class="display-chk">
+                            <label class="small" for="dispInvert">Invert</label>
+                            <input id="dispInvert" data-key="invert2" type="checkbox" class="display-chk">
+                        </div>
+                        <hr class="display-sep">
+                        <div class="form-row display-inline-row display-inline-row-compact">
+                            <label class="small display-label" for="tftAutoPageChk" title="TFT switching">в‡„ TFT Switching</label>
+                            <input id="tftAutoPageChk" data-key="tftAutoPage" type="checkbox" class="display-chk">
+                        </div>
+                        <div class="form-row display-inline-row">
+                            <label class="small display-label" for="tftAutoPageInterval">Switching Time (s)</label>
+                            <input id="tftAutoPageInterval" data-key="tftAutoPageInterval" type="number" min="1" max="3600" value="5" class="display-input-sm">
+                        </div>
+                        <div class="form-row display-inline-row">
+                            <label class="small display-label" for="tftAutoPageList">Page List</label>
+                            <input id="tftAutoPageList" data-key="tftAutoPageList" type="text" value="0,1" class="display-input-sm">
+                        </div>
+                        <div class="form-row display-inline-row">
+                            <label class="small display-label" for="tftOffTimeoutSec">Screen Off (s)</label>
+                            <input id="tftOffTimeoutSec" data-key="tftOffTimeoutSec" type="number" min="0" max="86400" value="0" class="display-input-sm">
+                        </div>
+                        </div>
+                        <div class="btn-grid two-cols">
+                            <button class="btn save-btn" type="button" title="Save">Save</button>
+                            <button class="btn cancel-btn" type="button" title="Cancel">Cancel</button>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div id="tab-battery" class="settings-section">
+                <div class="settings-card">
+                    <div class="card-body">
+                        <form id="batterySettingsForm" class="mqtt-stack-12">
+                                <div class="comm-group mode-theme-2">
+                                    <div class="comm-group-title">Parameters</div>
+                                    <div class="form-row display-inline-row">
+                                        <label class="small display-label" for="batteryType">Battery Type</label>
+                                        <select id="batteryType" data-key="batteryType" class="display-input-sm">
+                                            <option value="lifepo4" selected>LiFePO4</option>
+                                            <option value="li-ion">Li-Ion</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-row display-inline-row">
+                                        <label class="small display-label" for="targetVoltage">Target Voltage</label>
+                                        <select id="targetVoltage" class="display-input-sm">
+                                            <option value="12" selected>12V (3S/4S)</option>
+                                            <option value="24">24V (7S/8S)</option>
+                                            <option value="36">36V (10S/12S)</option>
+                                            <option value="48">48V (14S/16S)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-row display-inline-row">
+                                        <label class="small display-label" for="batteryCapacity">Capacity (Ah)</label>
+                                        <input id="batteryCapacity" data-key="batteryCapacity" type="number" step="10" min="10" value="100" class="display-input-sm">
+                                    </div>
+                                    <div class="form-row display-inline-row">
+                                        <label class="small display-label" for="batteryCells">Cells</label>
+                                        <input id="batteryCells" data-key="batteryCells" type="number" min="1" max="24" step="1" value="4" class="display-input-sm">
+                                    </div>
+                                </div>
+
+                                <div class="comm-group mode-theme-2">
+                                    <div class="comm-group-title">Hardware (UART)</div>
+                                    <div class="form-row display-inline-row">
+                                        <label class="small display-label" for="uartTxPin">UART TX Pin <span title="Warning: Avoid system pins (ESP32: 6-11, 34-39; C3: 12-19). Using Flash pins will cause boot loops." style="cursor:help">в“</span></label>
+                                        <input id="uartTxPin" data-key="uartTxPin" type="number" min="0" max="39" step="1" placeholder="17" value="17" class="display-input-sm">
+                                        <div id="errUartTx" class="field-error hidden"></div>
+                                    </div>
+                                    <div class="form-row display-inline-row">
+                                        <label class="small display-label" for="uartRxPin">UART RX Pin <span title="Warning: Avoid system pins (ESP32: 6-11; C3: 12-19). Using Flash pins will cause boot loops." style="cursor:help">в“</span></label>
+                                        <input id="uartRxPin" data-key="uartRxPin" type="number" min="0" max="39" step="1" placeholder="16" value="16" class="display-input-sm">
+                                        <div id="errUartRx" class="field-error hidden"></div>
+                                    </div>
+                                </div>
+
+                                <div class="btn-grid two-cols battery-actions-row">
+                                    <button class="btn save-btn" type="button" title="Save">Save</button>
+                                    <button class="btn cancel-btn" type="button" title="Cancel">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div id="tab-device" class="settings-section">
+                    <div class="settings-card">
+                        <div class="card-body">
+                            <div class="mqtt-stack-12">
+                                <div class="comm-group mode-theme-2" id="systemCommGroup">
+                                    <div class="comm-group-title">Wi-Fi</div>
+                                    <form id="deviceForm">
+                                        <div class="form-row inline">
+                                            <div>
+                                                <label class="small">WiFi SSID 1</label>
+                                                <input id="manualSsid" name="manualSsid" data-key="wifiSsid" type="text" autocomplete="username" placeholder="WiFi name 1">
+                                            </div>
+                                            <div>
+                                                <label class="small">Password 1</label>
+                                                <div class="password-inline-row">
+                                                    <input id="manualPass" data-key="wifiPass" type="password" autocomplete="current-password" placeholder="Password 1" class="password-inline-input">
+                                                    <button type="button" class="btn compact">Show</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-row inline">
+                                            <div>
+                                                <label class="small">WiFi SSID 2</label>
+                                                <input id="manualSsid2" name="manualSsid2" data-key="wifiSsid2" type="text" autocomplete="username" placeholder="WiFi name 2">
+                                            </div>
+                                            <div>
+                                                <label class="small">Password 2</label>
+                                                <div class="password-inline-row">
+                                                    <input id="manualPass2" data-key="wifiPass2" type="password" autocomplete="current-password" placeholder="Password 2" class="password-inline-input">
+                                                    <button type="button" class="btn compact">Show</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-row inline">
+                                            <div>
+                                                <label class="small">WiFi SSID 3</label>
+                                                <input id="manualSsid3" name="manualSsid3" data-key="wifiSsid3" type="text" autocomplete="username" placeholder="WiFi name 3">
+                                            </div>
+                                            <div>
+                                                <label class="small">Password 3</label>
+                                                <div class="password-inline-row">
+                                                    <input id="manualPass3" data-key="wifiPass3" type="password" autocomplete="current-password" placeholder="Password 3" class="password-inline-input">
+                                                    <button type="button" class="btn compact">Show</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="btn-grid two-cols device-actions-row">
+                                    <button class="btn save-btn" id="saveEsp32Btn" type="button" title="Save">Save</button>
+                                    <button class="btn cancel-btn" type="button" title="Cancel">Cancel</button>
+                                </div>
+                                <div class="comm-group mode-theme-2">
+                                    <div class="comm-group-title">Wi-Fi Scan</div>
+                                    <div class="form-row">
+                                        <div class="scan-header-row">
+                                            <label class="small">Available networks</label>
+                                            <button type="button" class="btn compact primary">Scan</button>
+                                        </div>
+                                        <div id="wifi-scan-list" class="wifi-scan-list"></div>
+                                    </div>
+                                </div>
+                                <div class="comm-group mode-theme-2">
+                                    <div class="comm-group-title">Firmware (OTA)</div>
+                                    <form id="otaForm" class="ota-section">
+                                        <div class="form-row inline form-row-ota-inline">
+                                            <div class="row-center-8 flex-1">
+                                                <input type="file" id="otaFile" class="ota-file-input ota-file-input-hidden" accept=".bin">
+                                                <button class="btn compact" id="otaBrowseBtn" type="button">Select .bin</button>
+                                                <span id="otaFileName" class="small ota-file-name">No file selected</span>
+                                            </div>
+                                            <div class="btn-right ota-btn-wrap">
+                                                <button class="btn primary compact" id="otaBtn" type="button" title="Upload" disabled>Upload</button>
+                                            </div>
+                                        </div>
+                                        <div class="row-center-8">
+                                            <progress id="otaProgress" value="0" max="100"></progress>
+                                            <span id="otaPercent"></span>
+                                        </div>
+                                        <div id="otaStatus" class="muted">Select a .bin file for firmware update</div>
+                                    </form>
+                                </div>
+                                <div class="comm-group mode-theme-2">
+                                    <div class="comm-group-title">Device</div>
+                                    <button class="btn w-full" id="rebootBtn" type="button">Reboot</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="tab-help" class="settings-section">
+                    <div class="settings-card">
+                        <div class="card-body">
+                            <div class="comm-group mode-theme-2">
+                                <div class="comm-group-title">Connection Guide</div>
+                                <div id="pinout-container" style="position:relative; text-align:center; margin-bottom:15px; display:inline-block; width:100%;">
+                                    <label class="small display-label" style="display:block; margin-bottom:8px; opacity:0.7;">ESP32-2432S028 Pinout Reference</label>
+                                    <div class="hint">Схема подключения · изображение скрыто в DEMO</div>
+                                    <div id="pin-highlight" class="hidden" style="position:absolute; width:20px; height:20px; border:3px solid #f85149; border-radius:50%; background:rgba(248,81,73,0.3); pointer-events:none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform:translate(-50%, -50%); z-index:10; box-shadow: 0 0 15px #f85149; animation: pulse-highlight 1s infinite alternate;"></div>
+                                </div>
+                                <div class="help-description" style="font-size:12px; line-height:1.5; color:rgba(255,255,255,0.8);">
+                                    <p style="margin-bottom:8px; color:var(--primary); font-weight:bold;">JST-SH 1.0mm (Port P3) Wiring:</p>
+                                    <ul style="list-style:none; padding-left:5px;">
+                                        <li><span style="color:#888">в– </span> <b>Pin 1 (GND):</b> Black wire from BMS</li>
+                                        <li><span style="color:#23d160">в– </span> <b>Pin 3 (RX/16):</b> Green wire (TX) from BMS</li>
+                                        <li><span style="color:#ffdd57">в– </span> <b>Pin 2 (TX/17):</b> Yellow wire (RX) from BMS</li>
+                                        <li><span style="color:#f85149">в– </span> <b>Red Wire:</b> <b style="text-decoration:underline;">DO NOT CONNECT!</b></li>
+                                    </ul>
+                                    <p style="margin-top:10px; padding:8px; background:rgba(248,81,73,0.1); border-radius:4px; border-left:3px solid #f85149;">
+                                        <b>WARNING:</b> Red wire from BMS port carries battery voltage (up to 80V). Connecting it will destroy your ESP32.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="comm-group mode-theme-2" style="margin-top: 15px;">
+                                <div class="comm-group-title">CYD GPIO Map (ESP32-2432S028)</div>
+                                <div class="help-description" style="overflow-x: auto;">
+                                    <table style="width:100%; font-size:11px; border-collapse:collapse; color:rgba(255,255,255,0.8); text-align:left;">
+                                        <thead>
+                                            <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:var(--primary);">
+                                                <th style="padding:4px;">Function</th>
+                                                <th style="padding:4px;">GPIO</th>
+                                                <th style="padding:4px;">Description</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td style="padding:4px; font-weight:bold; color:#fff;" colspan="3">Display (TFT)</td></tr>
+                                            <tr class="gpio-row" data-gpio="13" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>MOSI / SCLK</td><td>13 / 14</td><td>SPI Data/Clock</td></tr>
+                                            <tr class="gpio-row" data-gpio="15" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>CS / DC</td><td>15 / 2</td><td>Chip Select / Data-Cmd</td></tr>
+                                            <tr class="gpio-row" data-gpio="21" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>Backlight</td><td>21</td><td>PWM Brightness</td></tr>
+                                            
+                                            <tr><td style="padding:4px; font-weight:bold; color:#fff; padding-top:8px;" colspan="3">Touchscreen</td></tr>
+                                            <tr class="gpio-row" data-gpio="33" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>CS / IRQ</td><td>33 / 36</td><td>Touch Select / Interrupt</td></tr>
+                                            <tr class="gpio-row" data-gpio="39" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>MISO / MOSI</td><td>39 / 32</td><td>Touch SPI Data</td></tr>
+                                            <tr class="gpio-row" data-gpio="25" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>CLK</td><td>25</td><td>Touch SPI Clock</td></tr>
+                                            
+                                            <tr><td style="padding:4px; font-weight:bold; color:#fff; padding-top:8px;" colspan="3">BMS Port (P3)</td></tr>
+                                            <tr class="gpio-row" data-gpio="16" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>UART RX</td><td>16</td><td>Connect to BMS TX</td></tr>
+                                            <tr class="gpio-row" data-gpio="17" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>UART TX</td><td>17</td><td>Connect to BMS RX</td></tr>
+                                            
+                                            <tr><td style="padding:4px; font-weight:bold; color:#fff; padding-top:8px;" colspan="3">Other</td></tr>
+                                            <tr class="gpio-row" data-gpio="4" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>RGB LED</td><td>4, 16, 17</td><td>(16/17 shared with P3)</td></tr>
+                                            <tr class="gpio-row" data-gpio="34" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>LDR</td><td>34</td><td>Light Sensor (Analog)</td></tr>
+                                            <tr class="gpio-row" data-gpio="26" style="border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;"><td>Audio / Speaker</td><td>26</td><td>Optional DAC Output</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+</div>
+
+
+  <script src="demo.js?v=1" defer></script>
+</body>
+</html>
+
+
+
+
