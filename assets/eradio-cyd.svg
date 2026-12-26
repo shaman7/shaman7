@@ -1,0 +1,16 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#07101a"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#182536"/><stop offset="1" stop-color="#0d1724"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8b949e" stroke-opacity=".09" stroke-width="1"/></pattern>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="800" height="500" rx="26" fill="url(#bg)"/><rect width="800" height="500" rx="26" fill="url(#grid)"/>
+
+<text x="48" y="58" fill="#e6edf3" font-family="Arial" font-size="24" font-weight="700">eRADIO-CYD</text><text x="48" y="82" fill="#8b949e" font-family="Arial" font-size="12" letter-spacing="2">ESP32 CYD / INTERNET RADIO</text>
+<rect x="115" y="105" width="570" height="305" rx="25" fill="#111923" stroke="#58a6ff" stroke-width="3"/><rect x="140" y="130" width="520" height="255" rx="12" fill="#07131f" stroke="#35536b"/>
+<text x="170" y="168" fill="#9ccaff" font-family="Arial" font-size="13" letter-spacing="2">NOW PLAYING</text><text x="170" y="215" fill="#e6edf3" font-family="Arial" font-size="28" font-weight="700">JAZZ RADIO</text><text x="170" y="241" fill="#8b949e" font-family="Arial" font-size="13">Smooth jazz · 320 kbps</text>
+<circle cx="555" cy="205" r="42" fill="#13283b" stroke="#58a6ff" stroke-width="2"/><circle cx="555" cy="205" r="29" fill="none" stroke="#9ccaff" stroke-opacity=".5"/><path d="M546 184L574 205L546 226Z" fill="#58a6ff"/>
+<rect x="170" y="270" width="460" height="52" rx="9" fill="#0d1b29" stroke="#35536b"/><path d="M190 300h18l12-16 14 29 15-22 15 10 18-17 15 20 14-14 18 9 15-20 16 22 15-8 18 12 18-20 18 12 20-12 18 14 19-17 18 20 17-11 18 10" fill="none" stroke="#39d353" stroke-width="2.5"/>
+<path d="M180 350H620" stroke="#8b949e" stroke-width="2" stroke-opacity=".5"/><path d="M180 350H450" stroke="#58a6ff" stroke-width="5" stroke-linecap="round"/><circle cx="450" cy="350" r="7" fill="#9ccaff"/><g fill="#8b949e" font-family="Arial" font-size="10"><text x="180" y="370">88</text><text x="290" y="370">96</text><text x="400" y="370">104</text><text x="510" y="370">108</text><text x="620" y="370" text-anchor="end">FM / STREAM</text></g>
+<text x="400" y="440" text-anchor="middle" fill="#8b949e" font-family="Arial" font-size="12">station metadata · spectrum visualization · playback controls</text><path d="M30 450H770" stroke="#58a6ff" stroke-opacity=".22"/><circle cx="755" cy="35" r="5" fill="#39d353"/><text x="35" y="475" fill="#64748b" font-family="Arial,sans-serif" font-size="11" letter-spacing="2">SHAMAN7 / EMBEDDED SYSTEMS</text></svg>
