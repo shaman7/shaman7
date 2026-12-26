@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#090a0d">
+
+    <meta name="application-name" content="Ferroli">
+    <meta name="apple-mobile-web-app-title" content="Ferroli">
+
+
+
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Проект 08 — Ferroli Dashboard · DEMO</title>
+    
+    <style>
+:root {
+            --bg-chassis: #121519;
+            --bg-panel: linear-gradient(180deg, #242930 0%, #171a1f 100%);
+            --border-outer: #383f4a;
+            --text-white: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-subtle: #64748b;
+            --color-green: #22c55e;
+            --color-orange: #f97316;
+            --color-cyan: #38bdf8;
+            --color-red: #ef4444;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        html, body {
+            height: 100vh;
+            height: 100svh;
+            height: 100dvh;
+            max-height: 100dvh;
+            background: #090a0d;
+            color: var(--text-white);
+            font-family: var(--font-family);
+            overflow: hidden;
+        }
+
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: env(safe-area-inset-top) 6px env(safe-area-inset-bottom) 6px;
+        }
+
+        .device-chassis {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-chassis);
+            border-radius: 24px;
+            border: 2px solid var(--border-outer);
+            box-shadow: inset 0 0 10px #000, 0 10px 30px rgba(0,0,0,0.8);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 1. Верхний статус-бар */
+        .top-telemetry-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex: 0 0 auto;
+        }
+
+        .telemetry-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot-status {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--color-green);
+            box-shadow: 0 0 7px var(--color-green);
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .dot-status.offline {
+            background: var(--color-red);
+            box-shadow: 0 0 7px var(--color-red);
+        }
+        .dot-status.connecting {
+            background: #f59e0b;
+            box-shadow: 0 0 7px #f59e0b;
+            animation: dotPulse 1.1s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+        .icon-btn:active { transform: scale(0.9); }
+        .icon-btn svg { width: 17px; height: 17px; fill: currentColor; }
+        .icon-btn.active {
+            color: var(--color-cyan);
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.7));
+        }
+
+        /* Рабочая область без общего скролла */
+        .viewport {
+            flex: 1 1 0;
+            min-height: 0;
+            overflow: hidden;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Карточка котла */
+        .instrument-card-top {
+            flex: 0 0 auto;
+            background: var(--bg-panel);
+            border-radius: 16px;
+            border: 1px solid var(--border-outer);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.08), 0 3px 10px rgba(0,0,0,0.4);
+            padding: 8px 10px;
+        }
+
+        .boiler-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+
+        .boiler-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .boiler-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .boiler-hyst-val {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 7px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .boiler-hyst-val:hover {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        /* Круглый гаджет со шкалой, огнем и капелькой */
+        .round-gauge-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2px 0 2px 0;
+            width: 100%;
+        }
+
+        .hyst-chips-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .manual-step-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .manual-step-row input {
+            text-align: center;
+            flex: 1 1 0;
+        }
+        .manual-step-btn {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #fff;
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .manual-step-btn:active {
+            transform: scale(0.93);
+            background: rgba(56, 189, 248, 0.3);
+        }
+        .manual-autosave-status {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-cyan);
+            text-align: center;
+            min-height: 16px;
+        }
+        .hyst-chip-btn {
+            flex: 1 1 0;
+            min-width: 44px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 8px 6px;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .hyst-chip-btn.active {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--color-cyan);
+            color: #fff;
+        }
+
+        .round-gauge-svg {
+            width: 136px;
+            max-width: 100%;
+            height: auto;
+            overflow: visible;
+            display: block;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+        }
+
+        .gauge-track-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .gauge-track-active {
+            transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 0 4px rgba(0, 242, 254, 0.45));
+        }
+
+        .gauge-range-highlight {
+            transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke-dasharray 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .gauge-lbl-target {
+            font-size: 8.5px;
+            font-weight: 900;
+            fill: var(--color-cyan);
+            letter-spacing: 0.5px;
+        }
+
+        .gauge-lbl-edge {
+            font-size: 9px;
+            font-weight: 800;
+            fill: #94a3b8;
+        }
+
+        .gauge-state-icon {
+            display: none;
+        }
+        .gauge-state-icon.active {
+            display: block;
+        }
+
+        .flame-anim {
+            transform-origin: 60px 44px;
+            filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.95)) drop-shadow(0 0 16px rgba(250, 204, 21, 0.45));
+            animation: flameFlicker 1.35s infinite ease-in-out;
+        }
+
+        .flame-inner {
+            transform-origin: 60px 45px;
+            animation: flameCore 0.85s infinite alternate ease-in-out;
+        }
+
+        @keyframes flameFlicker {
+            0%, 100% { transform: scale(0.96, 0.98) rotate(-1.5deg); }
+            25% { transform: scale(1.04, 1.08) rotate(1.5deg); }
+            50% { transform: scale(0.98, 1.02) rotate(-0.8deg); }
+            75% { transform: scale(1.06, 1.05) rotate(1deg); }
+        }
+
+        @keyframes flameCore {
+            0% { transform: scale(0.92); opacity: 0.85; }
+            100% { transform: scale(1.08); opacity: 1; }
+        }
+
+        .pump-spinner {
+            transform-origin: 60px 38px;
+            animation: pumpRotate 1.4s linear infinite, pumpPulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
+        }
+
+        @keyframes pumpRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pumpPulse {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.75)); }
+            50% { filter: drop-shadow(0 0 10px rgba(0, 242, 254, 1)); }
+        }
+
+        .standby-icon {
+            transform-origin: 60px 38px;
+            animation: standbyBreathe 3.2s infinite ease-in-out;
+            filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.45));
+        }
+
+        @keyframes standbyBreathe {
+            0%, 100% { opacity: 0.65; transform: scale(0.94) translateY(0px); }
+            50% { opacity: 1; transform: scale(1.06) translateY(-1px); }
+        }
+
+        .gauge-temp-val {
+            font-size: 16px;
+            font-weight: 900;
+            fill: #ffffff;
+            letter-spacing: -0.3px;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.95);
+        }
+
+        .gauge-status-lbl {
+            font-size: 7.5px;
+            font-weight: 800;
+            fill: #94a3b8;
+            letter-spacing: 0.6px;
+        }
+
+        .gauge-droplet-marker {
+            transition: transform 0.65s cubic-bezier(0.34, 1.35, 0.64, 1);
+            transform-origin: 60px 60px;
+        }
+
+        .gauge-droplet-marker path {
+            animation: dropletGlow 2.4s ease-in-out infinite;
+        }
+
+        @keyframes dropletGlow {
+            0%, 100% { opacity: 0.92; }
+            50% { opacity: 1; }
+        }
+
+        #gauge-target-tick, #gauge-start-tick {
+            transition: transform 0.4s ease;
+            transform-origin: 60px 60px;
+        }
+
+        .power-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--color-green);
+            font-weight: 700;
+        }
+
+        .socket-toggle-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 3px 10px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--color-green);
+            transition: all 0.2s;
+        }
+        .socket-toggle-btn.off { color: var(--text-subtle); }
+
+        .sub-stats {
+            display: flex;
+            justify-content: flex-end;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        /* Премиальное выпадающее меню пресетов */
+        .preset-menu-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 6px;
+            width: 100%;
+            z-index: 30;
+        }
+
+        .preset-menu-trigger {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            min-width: 190px;
+            max-width: 280px;
+            padding: 7px 14px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 12px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 10px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .preset-menu-trigger:hover, .preset-menu-trigger:active {
+            border-color: var(--color-cyan);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .preset-trigger-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            color: #94a3b8;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .preset-trigger-val {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 18px;
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+
+        .preset-trigger-badge {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: var(--color-cyan);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 1px 6px;
+            border-radius: 6px;
+        }
+
+        .preset-trigger-text {
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        .preset-trigger-arrow {
+            position: absolute;
+            right: 14px;
+            font-size: 12px;
+            color: var(--color-cyan);
+            transition: transform 0.25s ease;
+            line-height: 1;
+        }
+
+        .preset-menu-trigger.open .preset-trigger-arrow {
+            transform: rotate(180deg);
+        }
+
+        .preset-menu-root {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .preset-dropdown-menu {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            max-width: 280px;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), 0 0 15px rgba(56, 189, 248, 0.2);
+            padding: 5px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: auto;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            z-index: 100;
+        }
+
+        .preset-dropdown-menu.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: none;
+        }
+
+        .preset-menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .preset-item-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preset-item-name {
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            transition: color 0.15s ease;
+        }
+
+        .preset-menu-item:hover {
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .preset-menu-item.active {
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0.08) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+
+        .preset-menu-item.active .preset-item-name {
+            color: var(--color-cyan);
+        }
+
+        .preset-item-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1.5px solid #64748b;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .preset-menu-item.active .preset-item-dot {
+            background: var(--color-cyan);
+            border-color: var(--color-cyan);
+            box-shadow: 0 0 8px var(--color-cyan);
+        }
+
+        .preset-item-range {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #cbd5e1;
+            letter-spacing: 0.3px;
+            font-variant-numeric: tabular-nums;
+        }
+        .preset-item-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .preset-edit-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #cbd5e1;
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 11px;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+        .preset-edit-btn:hover {
+            border-color: var(--color-cyan);
+            color: #fff;
+        }
+
+        .preset-menu-item.active .preset-item-range {
+            color: #ffffff;
+            font-weight: 900;
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+        }
+
+        /* Графики: Flex 1 с улучшенной вертикальной шкалой */
+        .chart-tabs-bar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+        .chart-tabs-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        .chart-tab-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 4px 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            text-align: center;
+            transition: all 0.18s ease;
+        }
+        .chart-tab-btn.active {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: var(--color-cyan);
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.28);
+        }
+        .chart-range-pill {
+            flex: 1 1 0;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 8px;
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 2px;
+            cursor: pointer;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .chart-range-pill:active {
+            transform: scale(0.95);
+        }
+        .house-section {
+            flex: 1.2 1 0;
+            min-height: 0;
+            position: relative;
+            background: linear-gradient(180deg, rgba(36, 41, 48, 0.88) 0%, rgba(23, 26, 31, 0.92) 100%);
+            border-radius: 14px;
+            border: 1px solid var(--border-outer);
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .house-plan-img {
+            width: 100% !important;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            opacity: 1;
+            border-radius: 0 0 12px 12px;
+        }
+        .room-badge {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            padding: 3px 6px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.15;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            pointer-events: auto;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+            background: rgba(0,0,0,0.7);
+        }
+        .room-badge:active {
+            transform: translate(-50%, -50%) scale(0.94);
+        }
+        .room-badge.active-zone {
+            border-color: #ffffff;
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0,0,0,0.75);
+        }
+        .room-badge .rb-name {
+            display: none;
+            font-size: 9px;
+            opacity: 0.9;
+            color: #ffffff;
+        }
+        .room-badge.editing .rb-name {
+            display: block;
+        }
+        .room-badge .rb-temp {
+            display: block;
+            font-size: var(--rb-font-size, 13px);
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .chart-section {
+            text-shadow: 0 0 6px rgba(0,0,0,0.8);
+        }
+
+        /* --- Top-left info block --- */
+        .top-left-info {
+            position: fixed;
+            top: 10px; left: 10px;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.72));
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #fff;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            z-index: 100;
+            white-space: nowrap;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 3px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .top-left-info:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 10px rgba(56, 189, 248, 0.15);
+        }
+        .info-city {
+            font-size: 10px;
+            font-weight: 700;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+        .info-temp {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 15px;
+            font-weight: 800;
+        }
+        .info-pressure {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #fde047;
+        }
+        .info-icon {
+            flex: 0 0 auto;
+            line-height: 1;
+        }
+        .pressure-icon {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 auto;
+        }
+
+        /* --- Detailed Weather Modal --- */
+        .weather-modal-card {
+            width: min(96%, 380px);
+            max-width: 380px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            gap: 8px;
+        }
+        .weather-hero {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.6));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+        .weather-hero-icon {
+            font-size: 42px;
+            line-height: 1;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+        }
+        .weather-hero-temp {
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.05;
+        }
+        .weather-hero-desc {
+            font-size: 13px;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-top: 2px;
+        }
+        .weather-hero-feels {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .weather-details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .weather-detail-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 6px 7px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .wd-label {
+            font-size: 9px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .wd-val {
+            font-size: 11px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .weather-daily-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .weather-sun-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #94a3b8;
+            padding: 4px 2px 0;
+        }
+        .weather-sun-row span:last-child {
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        .weather-daily-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .weather-daily-row span:last-child {
+            font-weight: 700;
+            color: #fff;
+        }
+        .weather-forecast-section {
+            margin-bottom: 10px;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .wf-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .weather-hourly-strip {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: thin;
+        }
+        .wh-item {
+            flex: 0 0 auto;
+            min-width: 48px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+        }
+        .wh-time { color: #94a3b8; font-size: 10px; }
+        .wh-icon { font-size: 16px; line-height: 1; }
+        .wh-temp { font-weight: 800; color: #fff; }
+        .weather-daily-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 4px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .wd-forecast-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+            padding: 2px 6px;
+        }
+        .wd-forecast-temps {
+            font-weight: 700;
+            color: #fff;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .wd-forecast-tomorrow {
+            color: #fff;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.2);
+            border-radius: 6px;
+            padding: 4px 6px;
+        }
+
+        .wd-forecast-tomorrow .wd-forecast-temps {
+            color: #f97316;
+        }
+
+        .chart-section {
+            flex: 1 1 0;
+            min-height: 0;
+            background: var(--bg-panel);
+            border-radius: 14px;
+            border: 1px solid var(--border-outer);
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .chart-header {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: #e2e8f0;
+            cursor: pointer;
+        }
+        .chart-header strong { color: #fff; }
+
+        .chart-legend-chips {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 4px 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+        }
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .legend-chip.chip-hidden,
+        .temp-now-badge.chip-hidden {
+            opacity: 0.35;
+            text-decoration: line-through;
+        }
+        .legend-chip strong { color: #fff; }
+
+        .temp-header-left, .power-header-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .temp-now-badge {
+            font-size: 21px;
+            font-weight: 900;
+            color: #f97316;
+            letter-spacing: -0.3px;
+            text-shadow: 0 0 10px rgba(249, 115, 22, 0.45);
+        }
+        .power-header-left {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .power-now-badge {
+            font-size: 21px;
+            font-weight: 900;
+            color: #ff385c;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+            text-shadow: 0 0 10px rgba(255, 56, 92, 0.45);
+        }
+        #power-stats {
+            font-size: 12.5px;
+            color: #cbd5e1;
+            text-align: right;
+        }
+
+        @media (max-width: 380px) {
+            .chart-header {
+                font-size: 13.5px;
+            }
+            .chart-legend-chips {
+                gap: 5px;
+                font-size: 11.5px;
+            }
+            #power-stats {
+                font-size: 11px;
+            }
+        }
+
+        .canvas-container {
+            flex: 1 1 0;
+            min-height: 0;
+            position: relative;
+            width: 100%;
+            touch-action: none;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            display: none;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1.5px solid var(--color-cyan);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            pointer-events: none;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.75);
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .version-tag {
+            font-size: 11px;
+            color: var(--color-cyan);
+            cursor: pointer;
+            font-weight: 700;
+            max-width: 175px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Модалка настроек и калибровки */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 12px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: #141a24;
+            border: 1px solid var(--border-outer);
+            border-radius: 20px;
+            width: min(96%, 380px);
+            max-width: 380px;
+            max-height: 92vh;
+            max-height: 92dvh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-sizing: border-box;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 800;
+        }
+        .btn-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 26px;
+            padding: 0 6px;
+            cursor: pointer;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            width: 100%;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        .form-group input {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .form-row-equal {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .modal-compact {
+            padding: 16px 14px;
+            gap: 8px;
+            min-height: min(88vh, 620px);
+            justify-content: space-between;
+        }
+        .modal-compact .modal-header {
+            font-size: 16px;
+        }
+        .modal-compact .form-group {
+            gap: 3px;
+        }
+        .modal-compact .form-group label {
+            font-size: 12px;
+        }
+        .modal-compact .form-group input,
+        .modal-compact .form-group select {
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+        .modal-compact input[type="range"] {
+            padding: 0;
+            height: 28px;
+            accent-color: var(--color-cyan);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+        .notif-checks-inline {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 34px;
+        }
+        .modal-compact .notif-checkbox {
+            font-size: 13px !important;
+            gap: 6px;
+            padding: 0;
+        }
+        .modal-compact .notif-checkbox input[type="checkbox"] {
+            width: 17px !important;
+            height: 17px;
+        }
+        .modal-compact .btn-test-notif {
+            padding: 8px 6px;
+            font-size: 12.5px;
+        }
+        .modal-compact .btn-save,
+        .modal-compact .btn-restart-modal {
+            padding: 10px 8px;
+            font-size: 13px;
+            margin-top: 0;
+        }
+        .modal-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-help-changelog {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--color-cyan);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .btn-help-changelog:active {
+            transform: scale(0.92);
+        }
+        #changelog-modal {
+            z-index: 220;
+            padding: 8px;
+        }
+        .modal-changelog {
+            width: 100%;
+            max-width: 600px;
+            height: 94vh;
+            max-height: 94vh;
+        }
+        .changelog-body {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 4px;
+            font-size: 13px;
+            line-height: 1.48;
+            color: #cbd5e1;
+        }
+        .cl-ver {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--color-cyan);
+            margin: 10px 0 4px;
+            padding-bottom: 3px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .cl-ver:first-child {
+            margin-top: 0;
+        }
+        .cl-subver {
+            font-size: 13px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin: 6px 0 3px;
+        }
+        .gas-calib-status {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-cyan);
+            text-align: center;
+            min-height: 16px;
+        }
+        .gas-calib-status.error {
+            color: var(--color-red);
+        }
+        .cl-list {
+            margin: 4px 0 8px;
+            padding-left: 16px;
+        }
+        .cl-list li {
+            margin-bottom: 4px;
+        }
+        .changelog-body code {
+            background: rgba(255, 255, 255, 0.09);
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            color: #e2e8f0;
+        }
+
+        @media (max-width: 370px) {
+            .modal {
+                max-width: 96vw;
+                padding: 12px;
+            }
+            .modal:not(.modal-compact) .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-save {
+            background: var(--color-green);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-save:active { transform: scale(0.97); filter: brightness(0.92); }
+        .btn-restart-modal {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: var(--color-red);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-restart-modal:active { transform: scale(0.97); }
+
+        /* --- Фон страницы --- */
+        .bg-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background-color: #090a0d;
+        }
+        .bg-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.75) 100%);
+        }
+
+        /* --- Фон с размытыми цветными бликами (bokeh) --- */
+        .bg-orbs {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(50px);
+            opacity: 0.15;
+            will-change: transform, opacity;
+            transform: translateZ(0);
+            animation: float 18s infinite alternate ease-in-out;
+        }
+        .orb-1 {
+            width: 340px; height: 340px;
+            background: #f97316;
+            top: 12%; left: 8%;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 420px; height: 420px;
+            background: #38bdf8;
+            bottom: 18%; right: 8%;
+            animation-delay: -6s;
+        }
+        .orb-3 {
+            width: 280px; height: 280px;
+            background: #ef4444;
+            top: 35%; right: 15%;
+            animation-delay: -12s;
+        }
+        .orb-4 {
+            width: 360px; height: 360px;
+            background: #22c55e;
+            bottom: 35%; left: 15%;
+
+            animation-delay: -9s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            100% { transform: translate(120px, -120px) scale(1.3); opacity: 0.55; }
+        }
+
+        /* --- Усиленный стеклянный эффект для корпуса --- */
+        .device-chassis {
+            background: rgba(18, 21, 25, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.6), 0 0 40px rgba(249, 115, 22, 0.15), 0 20px 50px rgba(0,0,0,0.7);
+        }
+
+        .instrument-card-top,
+        .chart-section {
+            background: linear-gradient(180deg, rgba(36, 41, 48, 0.88) 0%, rgba(23, 26, 31, 0.92) 100%);
+        }
+
+        /* Визуальный индикатор уведомлений */
+        .visual-notif-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .visual-notif-indicator.show {
+            opacity: 1;
+        }
+        .visual-notif-indicator[data-type="tick"] {
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+        }
+        .visual-notif-indicator[data-type="click"] {
+            background: radial-gradient(circle at center, rgba(34, 197, 94, 0.15) 0%, transparent 70%);
+        }
+        .visual-notif-indicator[data-type="warn"] {
+            background: radial-gradient(circle at center, rgba(239, 68, 68, 0.35) 0%, transparent 60%);
+            animation: warnPulse 0.15s ease-in-out 3;
+        }
+        @keyframes warnPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* --- Настройки уведомлений (громкость / частота / визуал) --- */
+        .form-group select {
+            width: 100%; box-sizing: border-box;
+            background: rgba(255,255,255,0.07); border: 1px solid #475569;
+            border-radius: 8px; padding: 10px 12px; color: #fff;
+            font-size: 15px; font-weight: 700; outline: none;
+        }
+        .form-group select option {
+            background: #141a24;
+            color: #f8fafc;
+        }
+        .notif-settings { gap: 8px; padding-top: 4px; }
+        .notif-title { color: #fff !important; font-size: 14px !important; }
+        .notif-settings input[type="range"] {
+            padding: 0; height: 32px; accent-color: var(--color-cyan);
+            background: transparent; border: none; cursor: pointer;
+        }
+        .notif-checkbox {
+            display: flex !important; align-items: center; gap: 8px;
+            font-size: 13px !important; font-weight: 600 !important;
+            padding: 5px 0; cursor: pointer;
+        }
+        .notif-checkbox input[type="checkbox"] {
+            width: 18px !important; height: 18px; flex: 0 0 auto;
+            accent-color: var(--color-green); cursor: pointer;
+        }
+        .notif-test-row { display: flex; gap: 8px; }
+        .btn-test-notif {
+            flex: 1 1 0; background: rgba(56,189,248,0.14);
+            border: 1px solid rgba(56,189,248,0.45); color: #fff;
+            border-radius: 8px; padding: 9px 6px; font-size: 13px;
+            font-weight: 800; cursor: pointer;
+        }
+        .btn-test-notif:active { transform: scale(0.96); }
+        .notif-hint { font-size: 11px; line-height: 1.35; color: var(--text-muted); }
+
+        /* --- Панель кнопок на схеме дома (✏️ / 🔋 / ↺) --- */
+        .house-controls {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .house-ctrl-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 26px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(0, 0, 0, 0.62);
+            color: #fff;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .house-ctrl-btn:active { transform: scale(0.92); }
+        .house-ctrl-btn.active {
+            background: rgba(22, 163, 74, 0.85);
+            border-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
+        }
+        .house-reset-btn {
+            background: rgba(249, 115, 22, 0.78);
+            border-color: rgba(255, 255, 255, 0.55);
+            font-size: 14px;
+        }
+
+        /* --- Батарейки градусников (v46.6.0) --- */
+        .rb-batt-volt {
+            display: block; font-size: 8.5px; font-weight: 700;
+            color: #cbd5e1; line-height: 1.1; margin-top: 1px;
+        }
+        .room-badge.batt-low {
+            border-color: rgba(248,113,113,0.95) !important;
+            box-shadow: 0 0 10px rgba(239,68,68,0.55), 0 2px 6px rgba(0,0,0,0.5);
+            animation: battLowPulse 1.2s ease-in-out infinite;
+        }
+        .room-badge .rb-temp.is-batt-low { color: #fca5a5; }
+        @keyframes battLowPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.06); }
+        }
+        #btn-room-battery-mode.batt-mode-active { box-shadow: 0 0 10px rgba(34,197,94,0.65); }
+        #btn-room-battery-mode:active { transform: scale(0.94); }
+
+        /* --- PWA: кнопка установки и подсказка (v46.7.2) --- */
+        .install-btn { color: var(--color-orange) !important; }
+        #pwa-toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%) translateY(12px);
+            max-width: min(92vw, 380px);
+            padding: 11px 16px;
+            border-radius: 14px;
+            background: rgba(24, 28, 34, 0.96);
+            border: 1px solid var(--border-outer, #383f4a);
+            color: var(--text-white, #f8fafc);
+            font-size: 13px;
+            line-height: 1.35;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+            z-index: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        #pwa-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="top-left-info" id="top-left-info" role="button" tabindex="0" title="Нажмите для подробного прогноза">
+    <span class="info-city" id="info-city">Очаков</span>
+    <span class="info-temp">
+        <span class="info-icon" id="info-icon" aria-hidden="true">🌡️</span>
+        <span id="info-temp">--°</span>
+    </span>
+    <span class="info-pressure">
+        <svg class="pressure-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 11a5.5 5.5 0 1 1 11 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M8 8l3-2.5M4.5 11h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="8" cy="8" r="1" fill="currentColor"/>
+        </svg>
+        <span id="info-pressure">-- мм</span>
+    </span>
+</div>
+<div class="top-left-info" id="top-left-info-2" role="button" tabindex="0" title="Нажмите для подробного прогноза">
+    <span class="info-city" id="info-city-2">Николаев</span>
+    <span class="info-temp">
+        <span class="info-icon" id="info-icon-2" aria-hidden="true">🌡️</span>
+        <span id="info-temp-2">--°</span>
+    </span>
+    <span class="info-pressure">
+        <svg class="pressure-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 11a5.5 5.5 0 1 1 11 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M8 8l3-2.5M4.5 11h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="8" cy="8" r="1" fill="currentColor"/>
+        </svg>
+        <span id="info-pressure-2">-- мм</span>
+    </span>
+</div>
+
+    <div class="bg-image"></div>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <div id="app">
+        <div class="device-chassis">
+
+            <!-- 1. Верхний статус-бар -->
+            <div class="top-telemetry-bar">
+                <div class="telemetry-left">
+                    <span><span id="dot-mqtt" class="dot-status connecting" title="ПОДКЛЮЧЕНИЕ..."></span> <span id="label-msg-age" style="color: var(--text-subtle); font-weight: 600;"></span></span>
+                    <span id="label-ram"></span>
+                    <span id="label-uptime"></span>
+                </div>
+                <div class="top-actions">
+                    <button type="button" id="btn-install" class="icon-btn install-btn" title="Установить приложение" aria-label="Установить приложение" style="display: none;">
+                        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"></path></svg>
+                    </button>
+                    <button type="button" id="btn-wakelock" class="icon-btn" title="Не гасить экран (выкл.)" aria-label="Не гасить экран">
+                        <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"></path></svg>
+                    </button>
+                    <button type="button" id="btn-sound" class="icon-btn" title="Звук" aria-label="Переключить звук">
+                        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"></path></svg>
+                    </button>
+                    <button type="button" id="btn-fs" class="icon-btn" title="Полный экран" aria-label="Полноэкранный режим">
+                        <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"></path></svg>
+                    </button>
+                    <button type="button" id="btn-settings" class="icon-btn" title="Настройки" aria-label="Настройки">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Главная панель -->
+            <main class="viewport">
+
+                <!-- Верхний блок управления -->
+                <div class="instrument-card-top">
+                    <div class="boiler-header">
+                        <div class="boiler-name">
+                            <span>🔥</span> <span>FERROLI</span>
+                            <span class="version-tag" id="btn-open-modal-ver" data-ui-version>v46.7.2 (pro)</span>
+                            <span id="hyst-temp" style="display: none;">3.0</span>
+                        </div>
+                        <div class="boiler-header-right">
+                            <button type="button" id="socket-btn" class="socket-toggle-btn">
+                                <span>ON</span>
+                                <span style="width: 6px; height: 6px; background: currentColor; border-radius: 50%;"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Круглый гаджет со шкалой, огнем и капелькой -->
+                    <div class="round-gauge-wrapper">
+                        <svg class="round-gauge-svg" viewBox="0 0 120 102">
+                            <defs>
+                                <linearGradient id="gaugeGradient" x1="0%" y1="100%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#38bdf8"></stop>
+                                    <stop offset="50%" stop-color="#00f2fe"></stop>
+                                    <stop offset="100%" stop-color="#f97316"></stop>
+                                </linearGradient>
+                                <filter id="dropGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                    <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#00f2fe" flood-opacity="0.85"></feDropShadow>
+                                </filter>
+                                <linearGradient id="flameOuterGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                                    <stop offset="0%" stop-color="#ff3838"></stop>
+                                    <stop offset="60%" stop-color="#f97316"></stop>
+                                    <stop offset="100%" stop-color="#facc15"></stop>
+                                </linearGradient>
+                                <linearGradient id="flameInnerGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                                    <stop offset="0%" stop-color="#f97316"></stop>
+                                    <stop offset="100%" stop-color="#ffffff"></stop>
+                                </linearGradient>
+                            </defs>
+
+                            <path class="gauge-track-bg" d="M 20.16 83 A 46 46 0 1 1 99.84 83" fill="none" stroke-width="4.5" stroke-linecap="round"></path>
+                            <path id="gauge-range-highlight" class="gauge-range-highlight" d="M 20.16 83 A 46 46 0 1 1 99.84 83" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 192.7" stroke-dashoffset="0" opacity="0.5"></path>
+                            <path id="gauge-track-active" class="gauge-track-active" d="M 20.16 83 A 46 46 0 1 1 99.84 83" fill="none" stroke="url(#gaugeGradient)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="192.7" stroke-dashoffset="192.7"></path>
+
+                            <line id="gauge-start-tick" x1="60" y1="10.5" x2="60" y2="17.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"></line>
+                            <line id="gauge-target-tick" x1="60" y1="10" x2="60" y2="18" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"></line>
+
+                            <text id="gauge-lbl-target" class="gauge-lbl-target" x="60" y="8" text-anchor="middle" style="cursor: pointer;" title="Тап для смены гистерезиса">УСТАВКА <tspan id="target-temp">39.0</tspan>°</text>
+                            <text id="gauge-lbl-min" class="gauge-lbl-edge" x="14" y="96" text-anchor="middle">34°</text>
+                            <text id="gauge-lbl-max" class="gauge-lbl-edge" x="106" y="96" text-anchor="middle">41°</text>
+
+                            <g id="gauge-icon-flame" class="gauge-state-icon">
+                                <g class="flame-anim">
+                                    <path class="flame-outer" d="M60 27 C64 33, 69 37, 67 43 C65 47, 62 49, 60 49 C58 49, 55 47, 53 43 C51 37, 56 33, 60 27 Z" fill="url(#flameOuterGrad)"></path>
+                                    <path class="flame-inner" d="M60 35 C62 38, 64 41, 63 45 C62 47, 61 48, 60 48 C59 48, 58 47, 57 45 C56 41, 58 38, 60 35 Z" fill="url(#flameInnerGrad)"></path>
+                                </g>
+                            </g>
+
+                            <g id="gauge-icon-pump" class="gauge-state-icon">
+                                <g class="pump-spinner">
+                                    <circle cx="60" cy="38" r="3.2" fill="#e0f2fe"></circle>
+                                    <path d="M 60 35 C 60 28, 66 27, 65 31 C 64 34, 62 35, 60 35 Z" fill="#38bdf8"></path>
+                                    <path d="M 63 38 C 70 38, 71 44, 67 43 C 64 42, 63 40, 63 38 Z" fill="#38bdf8"></path>
+                                    <path d="M 60 41 C 60 48, 54 49, 55 45 C 56 42, 58 41, 60 41 Z" fill="#38bdf8"></path>
+                                    <path d="M 57 38 C 50 38, 49 32, 53 33 C 56 34, 57 36, 57 38 Z" fill="#38bdf8"></path>
+                                </g>
+                            </g>
+
+                            <g id="gauge-icon-standby" class="gauge-state-icon active">
+                                <g class="standby-icon">
+                                    <path d="M 63 28 C 56 29, 52 35, 54 42 C 55 46, 58 48, 62 49 C 56 48, 52 42, 55 36 C 57 31, 61 29, 63 28 Z" fill="#94a3b8"></path>
+                                    <circle cx="66" cy="31" r="1.5" fill="#38bdf8" opacity="0.8"></circle>
+                                    <circle cx="68.5" cy="36" r="1" fill="#94a3b8" opacity="0.6"></circle>
+                                </g>
+                            </g>
+
+                            <text id="gauge-temp-val" class="gauge-temp-val" x="60" y="65" text-anchor="middle">--°</text>
+                            <text id="gauge-status-lbl" class="gauge-status-lbl" x="60" y="76" text-anchor="middle">ОЖИДАНИЕ</text>
+
+                            <g id="gauge-droplet-marker" class="gauge-droplet-marker" style="opacity: 0;">
+                                <path d="M 60 8 C 63.5 8, 66 11, 66 14 C 66 17.5, 60 22, 60 22 C 60 22, 54 17.5, 54 14 C 54 11, 56.5 8, 60 8 Z" fill="#00f2fe" filter="url(#dropGlow)"></path>
+                                <circle cx="60" cy="13.5" r="2.2" fill="#ffffff"></circle>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Премиальное выпадающее меню пресетов диапазона нагрева -->
+                    <div class="preset-menu-container">
+                        <div class="preset-menu-trigger" id="preset-menu-trigger" role="button" tabindex="0">
+                            <span class="preset-trigger-val" id="preset-trigger-val">
+                                <span class="preset-trigger-badge" id="preset-trigger-badge" style="display: inline-block;">КОМФОРТ</span>
+                                <span class="preset-trigger-text" id="preset-trigger-text">36° – 39°</span>
+                            </span>
+                            <span class="preset-trigger-arrow" id="preset-trigger-arrow">▾</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Единый график: Температура / Мощность / ЭЭ / Газ -->
+                <div class="chart-section" id="section-chart-main">
+                    <div class="chart-tabs-bar">
+                        <div class="chart-tabs-group">
+                            <button type="button" class="chart-tab-btn active" data-mode="temp">🌡️ Темп</button>
+                            <button type="button" class="chart-tab-btn" data-mode="power">⚡ W</button>
+                            <button type="button" class="chart-tab-btn" data-mode="energy">📊 кВт·ч</button>
+                            <button type="button" class="chart-tab-btn" data-mode="gas">🔥 Газ</button>
+                            <button type="button" class="chart-range-pill" id="temp-chart-label" title="Тап: смена периода (1ч / 3ч / 6ч / 12ч / 24ч)">24ч</button>
+                        </div>
+                    </div>
+
+                    <div class="chart-header" id="main-hdr-temp" style="display: flex;">
+                        <div class="temp-header-left">
+                            <span class="temp-now-badge" id="chart-temp-now" data-series="water" title="Тап: скрыть/показать линию воды">--°</span>
+                        </div>
+                        <div class="chart-legend-chips">
+                            <span class="legend-chip" data-series="gost" style="color: #38bdf8;" title="Тап: скрыть/показать Гостиную">Зал: <strong id="lbl-temp-gost">--°</strong></span>
+                            <span class="legend-chip" data-series="van" style="color: #c084fc;" title="Тап: скрыть/показать Ванную">Ванная: <strong id="lbl-temp-van">--°</strong></span>
+                            <span class="legend-chip" data-series="kukh" style="color: #4ade80;" title="Тап: скрыть/показать Кухню">Кухня: <strong id="lbl-temp-kukh">--°</strong></span>
+                            <span class="legend-chip" data-series="komnata" style="color: #f6e05e;" title="Тап: скрыть/показать Комната">Комната: <strong id="lbl-temp-komnata">--°</strong></span>
+                            <span class="legend-chip" data-series="kor" style="color: #f87171;" title="Тап: скрыть/показать Коридор">Коридор: <strong id="lbl-temp-kor">--°</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="chart-header" id="main-hdr-power" style="display: none;">
+                        <div class="power-header-left">
+                            <span>⚡ Power</span>
+                            <span class="power-now-badge" id="chart-power-now">-- W</span>
+                        </div>
+                        <span id="power-stats">🔥 -- • --ц</span>
+                    </div>
+
+                    <div class="chart-header" id="main-hdr-energy" style="display: none;">
+                        <span>📊 РАСХОД (кВт·ч)</span>
+                        <span>Итог: <strong id="energy-stat-total">0.00</strong> (<strong id="energy-stat-cost" style="color: var(--color-green);">0.00</strong> грн)</span>
+                    </div>
+
+                    <div class="chart-header" id="main-hdr-gas" style="display: none;">
+                        <span>🔥 ГАЗ (м³) <button type="button" style="background:rgba(249,115,22,0.22);border:1px solid #f97316;color:#f97316;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800;cursor:pointer;margin-left:4px;">⚙️ Калибр.</button></span>
+                        <span>Итог: <strong id="gas-stat-total">0.00</strong> м³ (<strong id="gas-stat-cost" style="color: var(--color-orange);">0.00</strong> грн)</span>
+                    </div>
+
+                    <div class="canvas-container" id="chart-main-container">
+                        <canvas id="tempChart" style="display: block;"></canvas>
+                        <canvas id="powerChart" style="display: none;"></canvas>
+                        <canvas id="energyChart" style="display: none;"></canvas>
+                        <canvas id="gasChart" style="display: none;"></canvas>
+                        <div class="chart-tooltip" id="temp-tooltip" style="display: none;"></div>
+                        <div class="chart-tooltip" id="power-tooltip" style="display: none;"></div>
+                        <div class="chart-tooltip" id="energy-tooltip" style="display: none;"></div>
+                        <div class="chart-tooltip" id="gas-tooltip" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Нижнее окошко: Схема дома -->
+                <div class="house-section" id="section-house">
+                    <img src="data:image/webp;base64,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" alt="Схема дома" class="house-plan-img">
+
+                    <div class="room-badge rb-green" data-room="kukh" style="top: 11.9%; left: 40.9%;">
+                        <span class="rb-name">Кухня</span>
+                        <span class="rb-temp" id="house-temp-kukh">--°</span>
+                    </div>
+                    <div class="room-badge rb-blue" data-room="van" style="top: 10.7%; left: 73.5%;">
+                        <span class="rb-name">Ванная</span>
+                        <span class="rb-temp" id="house-temp-van">--°</span>
+                    </div>
+                    <div class="room-badge rb-orange" data-room="spal" style="top: 37.7%; left: 41.6%;">
+                        <span class="rb-name">Спальня</span>
+                        <span class="rb-temp" id="house-temp-komnata">--°</span>
+                    </div>
+                    <div class="room-badge rb-red" data-room="kor" style="top: 36.8%; left: 74.8%;">
+                        <span class="rb-name">Коридор</span>
+                        <span class="rb-temp" id="house-temp-kor">--°</span>
+                    </div>
+                    <div class="room-badge rb-amber" data-room="gost" style="top: 71.1%; left: 42.6%;">
+                        <span class="rb-name">Гостиная</span>
+                        <span class="rb-temp" id="house-temp-gost">--°</span>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+
+        <!-- Выпадающее меню режима работы -->
+        <div class="preset-menu-root" id="preset-menu-root">
+            <div class="preset-dropdown-menu" id="preset-dropdown-menu"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно истории изменений -->
+    <div class="modal-overlay" id="changelog-modal">
+        <div class="modal modal-changelog">
+            <div class="modal-header">
+                <span>📋 Что нового</span>
+                <button type="button" class="btn-close" id="close-changelog-btn" aria-label="Закрыть">×</button>
+            </div>
+            <div class="changelog-body" id="changelog-body"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно настроек брокера и тарифа ЭЭ -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal modal-compact">
+            <div class="modal-header">
+                <span>Настройки</span>
+                <div class="modal-header-actions">
+                    <button type="button" class="btn-help-changelog" id="btn-open-changelog" title="Что нового" aria-label="История изменений">?</button>
+                    <button type="button" class="btn-close" id="close-settings-btn" aria-label="Закрыть">×</button>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cfg-host">Хост (WSS)</label>
+                    <input type="text" id="cfg-host" value="broker.emqx.io">
+                </div>
+                <div class="form-group">
+                    <label for="cfg-port">Порт</label>
+                    <input type="number" id="cfg-port" value="8084">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cfg-prefix">Префикс топика</label>
+                    <input type="text" id="cfg-prefix" value="shaman/ferroli">
+                </div>
+                <div class="form-group">
+                    <label for="cfg-tariff">Тариф ЭЭ (грн)</label>
+                    <input type="number" step="0.01" id="cfg-tariff" value="4.32">
+                </div>
+            </div>
+            <div class="form-row form-row-equal">
+                <div class="form-group">
+                    <label for="cfg-city">Город 1</label>
+                    <select id="cfg-city">
+                        <option value="ochakov">Очаков</option>
+                        <option value="kyiv">Киев</option>
+                        <option value="odesa">Одесса</option>
+                        <option value="mykolaiv">Николаев</option>
+                        <option value="kherson">Херсон</option>
+                        <option value="kharkiv">Харьков</option>
+                        <option value="dnipro">Днепр</option>
+                        <option value="lviv">Львов</option>
+                        <option value="zaporizhzhia">Запорожье</option>
+                        <option value="vinnytsia">Винница</option>
+                        <option value="poltava">Полтава</option>
+                        <option value="cherkasy">Черкассы</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cfg-city-2">Город 2</label>
+                    <select id="cfg-city-2">
+                        <option value="ochakov">Очаков</option>
+                        <option value="kyiv">Киев</option>
+                        <option value="odesa">Одесса</option>
+                        <option value="mykolaiv">Николаев</option>
+                        <option value="kherson">Херсон</option>
+                        <option value="kharkiv">Харьков</option>
+                        <option value="dnipro">Днепр</option>
+                        <option value="lviv">Львов</option>
+                        <option value="zaporizhzhia">Запорожье</option>
+                        <option value="vinnytsia">Винница</option>
+                        <option value="poltava">Полтава</option>
+                        <option value="cherkasy">Черкассы</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row form-row-equal">
+                <div class="form-group">
+                    <label for="cfg-badge-font">Шрифт бейджей: <span id="cfg-badge-font-val">13px</span></label>
+                    <input type="range" id="cfg-badge-font" min="10" max="20" step="0.5" value="13">
+                </div>
+                <div class="form-group">
+                    <label for="cfg-notif-volume">Громкость: <span id="cfg-notif-volume-val">50%</span></label>
+                    <input type="range" id="cfg-notif-volume" min="0" max="100" step="5" value="50">
+                </div>
+            </div>
+            <div class="form-row form-row-equal">
+                <div class="form-group">
+                    <label for="cfg-notif-frequency">Частота звуков</label>
+                    <select id="cfg-notif-frequency">
+                        <option value="low">Редко</option>
+                        <option value="normal" selected>Обычная</option>
+                        <option value="high">Частые</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Отклик</label>
+                    <div class="notif-checks-inline">
+                        <label class="notif-checkbox"><input type="checkbox" id="cfg-notif-visual" checked> Вспышка</label>
+                        <label class="notif-checkbox"><input type="checkbox" id="cfg-notif-sound" checked> Звук</label>
+                    </div>
+                </div>
+            </div>
+            <div class="notif-test-row">
+                <button type="button" class="btn-test-notif" id="btn-test-notif-click">🔊 Тест клика</button>
+                <button type="button" class="btn-test-notif" id="btn-test-notif-warn">⚠️ Тест тревоги</button>
+            </div>
+            <button type="button" class="btn-save">Сохранить и подключиться</button>
+            <div class="form-row form-row-equal">
+                <button type="button" class="btn-restart-modal" style="background: rgba(249, 115, 22, 0.15); border-color: rgba(249, 115, 22, 0.4); color: #f97316;">
+                    <span>🗑️</span> Сброс кэша
+                </button>
+                <button type="button" class="btn-restart-modal">
+                    <span>🔄</span> Сброс ESP
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно калибровки газа -->
+    <div class="modal-overlay" id="gas-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span>🔥 Калибровка расхода газа</span>
+                <button type="button" class="btn-close" aria-label="Закрыть">×</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gas-m1">Было на счётчике (м³)</label>
+                    <input type="number" step="0.001" id="gas-m1" placeholder="1245.100">
+                </div>
+                <div class="form-group">
+                    <label for="gas-m2">Стало (м³)</label>
+                    <input type="number" step="0.001" id="gas-m2" placeholder="1245.320">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gas-mins">За сколько минут</label>
+                    <input type="number" id="gas-mins" value="10">
+                </div>
+                <div class="form-group">
+                    <label for="gas-tariff">Тариф (грн/м³)</label>
+                    <input type="number" step="0.01" id="gas-tariff" value="7.96">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="gas-rate">Расход горелки при нагреве (м³/ч)</label>
+                <input type="number" step="0.01" id="gas-rate" value="1.20">
+            </div>
+            <div id="gas-calib-status" class="gas-calib-status"></div>
+            <button type="button" class="btn-save">Рассчитать и сохранить</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно ручного режима (температура и гистерезис) -->
+    <div class="modal-overlay" id="hyst-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span id="manual-modal-title">🎯 Ручной режим</span>
+                <button type="button" class="btn-close" aria-label="Закрыть">×</button>
+            </div>
+            <div class="form-group">
+                <label for="manual-temp-input">Целевая температура (20.0 – 70.0 °C)</label>
+                <div class="manual-step-row">
+                    <button type="button" class="manual-step-btn">−</button>
+                    <input type="number" step="0.5" min="20" max="70" id="manual-temp-input" value="39.0">
+                    <button type="button" class="manual-step-btn">+</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Гистерезис — быстрый выбор</label>
+                <div class="hyst-chips-row">
+                    <button type="button" class="hyst-chip-btn" data-hyst="1">1°</button>
+                    <button type="button" class="hyst-chip-btn" data-hyst="2">2°</button>
+                    <button type="button" class="hyst-chip-btn" data-hyst="3">3°</button>
+                    <button type="button" class="hyst-chip-btn" data-hyst="4">4°</button>
+                    <button type="button" class="hyst-chip-btn" data-hyst="5">5°</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="hyst-input">Гистерезис (1.0 – 10.0 °C)</label>
+                <div class="manual-step-row">
+                    <button type="button" class="manual-step-btn">−</button>
+                    <input type="number" step="0.5" min="1" max="10" id="hyst-input" value="3.0">
+                    <button type="button" class="manual-step-btn">+</button>
+                </div>
+            </div>
+            <div id="manual-autosave-status" class="manual-autosave-status"></div>
+            <button type="button" class="btn-save">Сохранить и применить</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно подробной погоды -->
+    <div class="modal-overlay" id="weather-modal">
+        <div class="modal weather-modal-card">
+            <div class="modal-header">
+                <span id="weather-modal-city">Погода</span>
+                <button type="button" class="btn-close" aria-label="Закрыть">×</button>
+            </div>
+            <div class="weather-hero">
+                <div class="weather-hero-icon" id="wm-icon">🌡️</div>
+                <div class="weather-hero-main">
+                    <div class="weather-hero-temp" id="wm-temp">--°</div>
+                    <div class="weather-hero-desc" id="wm-desc">Загрузка...</div>
+                    <div class="weather-hero-feels" id="wm-feels">Ощущается как --°</div>
+                </div>
+            </div>
+            <div class="weather-daily-box">
+                <div class="wf-title">Прогноз на 5 дней</div>
+                <div id="wm-daily-list" class="weather-daily-list"></div>
+            </div>
+            <div class="weather-forecast-section">
+                <div class="wf-title">Почасовой прогноз</div>
+                <div class="weather-hourly-strip" id="wm-hourly"></div>
+            </div>
+            <div class="weather-details-grid">
+                <div class="weather-detail-item">
+                    <span class="wd-label">💧 Влажность</span>
+                    <span class="wd-val" id="wm-humidity">--%</span>
+                </div>
+                <div class="weather-detail-item">
+                    <span class="wd-label">💨 Ветер</span>
+                    <span class="wd-val" id="wm-wind">-- м/с</span>
+                </div>
+                <div class="weather-detail-item">
+                    <span class="wd-label">🧭 Давление</span>
+                    <span class="wd-val" id="wm-pressure">-- мм</span>
+                </div>
+                <div class="weather-detail-item">
+                    <span class="wd-label">☁️ Облачность</span>
+                    <span class="wd-val" id="wm-cloud">--%</span>
+                </div>
+                <div class="weather-detail-item">
+                    <span class="wd-label">🌧️ Осадки</span>
+                    <span class="wd-val" id="wm-precip">-- мм</span>
+                </div>
+                <div class="weather-detail-item">
+                    <span class="wd-label">🌬️ Порывы</span>
+                    <span class="wd-val" id="wm-gusts">-- м/с</span>
+                </div>
+            </div>
+            <div class="weather-sun-row">
+                <span>🌅 Восход / Закат</span>
+                <span id="wm-sun">--:-- / --:--</span>
+            </div>
+        </div>
+    </div>
+
+    
+
+
+  <script src="demo.js?v=1" defer></script>
+</body>
+</html>
