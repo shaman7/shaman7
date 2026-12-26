@@ -447,7 +447,7 @@ function updateCells() {
 
 function updateUIfromMqtt() {
     if (typeof lastData.v !== 'undefined' || typeof lastData.soc !== 'undefined') {
-        setStatus('MQTT');
+        setStatus(window.BMS_DEMO_MODE ? 'DEMO' : 'MQTT');
     }
     // Суммируем напряжения всех ячеек, если они есть
     const cellKeys = Object.keys(lastData).filter((k) => k.startsWith('cell'));
@@ -734,7 +734,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             topicInput.value = normalizeTopicWithWildcard(topicInput.value);
         });
     }
-    registerServiceWorker();
+    if (!window.BMS_DEMO_MODE) registerServiceWorker();
     connectMQTT();
     registerCellsChartCanvas();
 
