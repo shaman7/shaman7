@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Проект 05 — TUYA2MQTT · DEMO</title>
+  <link rel="stylesheet" href="style.css?v=portfolio-demo-1">
+</head>
+<body>
+  <noscript><div class="offline-banner">Для работы панели необходимо включить JavaScript.</div></noscript>
+
+  <header class="app-header">
+    <a class="brand" href="#/overview" aria-label="TUYA2MQTT — главная">
+      <span class="logo" aria-hidden="true">T</span>
+      <span class="brand-copy">
+        <strong>TUYA2MQTT</strong>
+        <small>Панель управления ESP32-C3 · <span id="fwVersion">версия...</span></small>
+      </span>
+    </a>
+    <div class="header-state" title="Состояние связи с ESP32">
+      <span id="headerDot" class="state-dot"></span>
+      <span id="headerState">Подключение...</span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="side-nav" aria-label="Основная навигация">
+      <div class="nav-caption">УПРАВЛЕНИЕ</div>
+      <nav class="nav">
+        <button class="active" data-page="home" data-route="overview"><span class="nav-icon">⌂</span><span>Обзор</span></button>
+        <button data-page="devices" data-route="devices"><span class="nav-icon">▦</span><span>Устройства</span></button>
+        <button data-page="ferroli" data-route="ferroli"><span class="nav-icon">♨</span><span>Ferroli</span><span class="nav-soon">скоро</span></button>
+        <button data-page="logs" data-route="logs"><span class="nav-icon">≡</span><span>Журнал</span><span class="nav-soon">скоро</span></button>
+      </nav>
+      <div class="nav-caption nav-caption-bottom">СИСТЕМА</div>
+      <nav class="nav nav-secondary">
+        <button data-page="settings" data-route="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
+        <button data-page="tuya" data-route="tuya"><span class="nav-icon">☁</span><span>Вход Tuya</span></button>
+        <button data-page="ota" data-route="ota"><span class="nav-icon">⇧</span><span>Обновление</span></button>
+      </nav>
+      <div class="side-footer"><span class="footer-pulse"></span> Локальная сеть</div>
+    </aside>
+
+    <main class="main-content">
+      <nav class="mobile-nav nav" aria-label="Мобильная навигация">
+        <button class="active" data-page="home" data-route="overview"><span class="nav-icon">⌂</span><span>Обзор</span></button>
+        <button data-page="devices" data-route="devices"><span class="nav-icon">▦</span><span>Устройства</span></button>
+        <button data-page="ferroli" data-route="ferroli"><span class="nav-icon">♨</span><span>Ferroli</span></button>
+        <button data-page="logs" data-route="logs"><span class="nav-icon">≡</span><span>Журнал</span></button>
+        <button data-page="settings" data-route="settings"><span class="nav-icon">⚙</span><span>Ещё</span></button>
+      </nav>
+
+  <!-- Overview -->
+  <section id="page-home" class="page active">
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">СОСТОЯНИЕ СИСТЕМЫ</div>
+        <h1>Обзор</h1>
+        <p>Состояние моста Tuya → MQTT и контроллера ESP32.</p>
+      </div>
+      <div class="update-indicator">
+        <span id="dot" class="state-dot ok"></span>
+        <span><b id="updated">Ожидание данных...</b><small>Обновление каждые 3 секунды</small></span>
+      </div>
+    </div>
+
+    <div id="offlineBanner" class="offline-banner" hidden>
+      <span class="banner-icon">!</span>
+      <span><b>ESP32 не отвечает</b><small id="offlineText">Проверь питание и подключение к сети.</small></span>
+    </div>
+
+    <div class="section-heading"><div><h2>Подключения</h2><p>Текущее состояние внешних сервисов</p></div></div>
+    <div class="connection-grid">
+      <article class="connection-card">
+        <div class="connection-top"><span class="connection-symbol wifi-symbol">⌁</span><span id="wifiState" class="status-pill pending">Проверка</span></div>
+        <div class="connection-label">Wi-Fi</div><strong id="wifi" class="connection-value">Загрузка...</strong>
+        <small id="wifiMeta" class="connection-meta">Сеть и уровень сигнала</small>
+      </article>
+      <article class="connection-card">
+        <div class="connection-top"><span class="connection-symbol mqtt-symbol">⇄</span><span id="mqttState" class="status-pill pending">Проверка</span></div>
+        <div class="connection-label">MQTT-брокер</div><strong id="mqtt" class="connection-value">Загрузка...</strong>
+        <small id="mqttMeta" class="connection-meta">Ожидание состояния брокера</small>
+      </article>
+      <article class="connection-card">
+        <div class="connection-top"><span class="connection-symbol tuya-symbol">☁</span><span id="tuyaState" class="status-pill pending">Проверка</span></div>
+        <div class="connection-label">Tuya Cloud</div><strong id="tuya" class="connection-value">Загрузка...</strong>
+        <small id="tuyaMeta" class="connection-meta">Авторизация облака</small>
+      </article>
+      <article class="connection-card">
+        <div class="connection-top"><span class="connection-symbol bridge-symbol">♨</span><span id="bridgeState" class="status-pill pending">Проверка</span></div>
+        <div class="connection-label">Мост Ferroli</div><strong id="bridge" class="connection-value">Проверка...</strong>
+        <small id="bridgeMeta" class="connection-meta">MQTT-префикс и каталог устройств</small>
+      </article>
+    </div>
+
+    <div class="overview-columns">
+      <article class="panel-card system-card">
+        <div class="panel-title">
+          <div><span class="eyebrow">ESP32-C3</span><h2>Контроллер</h2></div>
+          <span class="device-chip"><span class="footer-pulse"></span> Устройство</span>
+        </div>
+        <div class="system-main">
+          <div class="system-emblem">T</div>
+          <div><strong>Tuya2MQTT Bridge</strong><small id="ip">IP: —</small></div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><small>Свободная память</small><strong id="heap">—</strong><div class="memory-track"><i id="heapbar"></i></div><small id="heapMeta" class="metric-note">из —</small></div>
+          <div class="metric"><small>Время работы</small><strong id="uptime">—</strong><small class="metric-note">Без перезагрузки</small></div>
+          <div class="metric"><small>Сигнал Wi-Fi</small><strong id="rssi">—</strong><small class="metric-note">Уровень RSSI</small></div>
+          <div class="metric"><small>Температура чипа</small><strong id="temp">—</strong><small class="metric-note">Внутренний датчик</small></div>
+        </div>
+        <div class="system-bottom"><span>Частота CPU <b id="cpu">—</b></span><span>Прошивка <b id="fwShort">—</b></span></div>
+      </article>
+
+      <article class="panel-card actions-card">
+        <div class="panel-title"><div><span class="eyebrow">БЫСТРОЕ ДЕЙСТВИЕ</span><h2>MQTT</h2></div><span class="connection-symbol mqtt-symbol">⇄</span></div>
+        <p>Если брокер отключился, попробуй запросить повторное подключение.</p>
+        <button id="mqttConnectBtn" class="primary-action" type="button"><span>↻</span> Переподключить MQTT</button>
+        <div id="mqttStatusText" class="action-result" role="status">Ожидание команды</div>
+        <details class="mqtt-logs">
+          <summary>Последние сообщения MQTT <span class="details-arrow">⌄</span></summary>
+          <div id="mqttLogs" class="log-container"></div>
+        </details>
+      </article>
+    </div>
+
+    <details class="panel-card advanced-system">
+      <summary><span><b>Подробная информация о системе</b><small>Память, чип, Flash и сетевые параметры</small></span><span class="details-arrow">⌄</span></summary>
+      <div class="advanced-grid">
+        <div><small>Свободный крупный блок</small><b id="largest">—</b></div>
+        <div><small>Минимум свободной памяти</small><b id="minheap">—</b></div>
+        <div><small>PSRAM</small><b id="psram">—</b></div>
+        <div><small>MAC-адрес</small><b id="mac">—</b></div>
+        <div><small>Модель чипа</small><b id="chip">—</b></div>
+        <div><small>Размер Flash</small><b id="flash">—</b></div>
+        <div><small>Размер прошивки</small><b id="sketch">—</b></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- MQTT Devices -->
+  <section id="page-devices" class="page">
+    <div class="card devices-card">
+      <div class="devices-heading">
+        <div>
+          <h2>MQTT publication</h2>
+          <div id="catalogMessage" class="hint">Загрузка устройств Tuya…</div>
+        </div>
+        <div id="readingFreshness" class="freshness">Ожидание показаний</div>
+      </div>
+
+      <div class="toolbar device-tools">
+        <div class="filter-group">
+          <input id="search" placeholder="Поиск по имени, типу, ID или DP…">
+          <button class="secondary icon" id="clearSearch" title="Очистить поиск">×</button>
+        </div>
+        <select id="statusFilter">
+          <option value="">Все устройства</option>
+          <option value="enabled">Публикация: ВКЛ</option>
+          <option value="disabled">Публикация: ВЫКЛ</option>
+        </select>
+        <select id="typeFilter">
+          <option value="">Все типы</option>
+        </select>
+        <select id="sort">
+          <option value="name">Имя А–Я</option>
+          <option value="name_desc">Имя Я–А</option>
+          <option value="type">Тип</option>
+          <option value="id">ID устройства</option>
+          <option value="points">Больше DP</option>
+          <option value="points_desc">Меньше DP</option>
+          <option value="enabled">Сначала включённые</option>
+          <option value="enabled_desc">Сначала выключенные</option>
+        </select>
+        <div class="filter-actions">
+          <button class="secondary" id="selectAll">Выбрать все</button>
+          <button class="secondary" id="deselectAll">Снять выбор</button>
+          <button class="secondary" id="selectVisible">Выбрать видимые</button>
+          <button class="secondary" id="clearVisible">Очистить видимые</button>
+          <button class="secondary" id="refreshDevices">Обновить</button>
+        </div>
+        <div id="filterSummary" class="filter-summary"></div>
+      </div>
+
+      <div class="device-workspace">
+        <aside class="device-sidebar">
+          <div class="pane-title">
+            <span>Устройства</span>
+            <span id="deviceCount" class="count-pill">0</span>
+          </div>
+          <div id="deviceList" class="device-list"></div>
+          <div id="deviceListEmpty" class="device-list-empty"><div class="empty-state">Устройств нет. Сначала выполни вход Tuya.</div></div>
+        </aside>
+        <main class="reading-panel" id="readingPanel">
+          <div class="empty-state">Choose a device to inspect its readings</div>
+        </main>
+      </div>
+
+      <div class="savebar devices-savebar">
+        <span class="notice" id="rulesNotice">Выбери устройства и параметры для публикации.</span>
+        <span id="selectionSummary" class="selection-summary"></span>
+        <span id="rulesDirty" class="rules-dirty" aria-live="polite">Нет изменений</span>
+        <button id="saveRules" disabled>Сохранить выбор MQTT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ferroli placeholder for stage 3 -->
+  <section id="page-ferroli" class="page">
+    <div class="page-heading"><div><div class="eyebrow">ИНТЕГРАЦИЯ ОТОПЛЕНИЯ</div><h1>Ferroli</h1><p>Связь MQTT и настройки привязки комнат будут добавлены на следующем этапе.</p></div></div>
+    <article class="panel-card coming-card"><span class="coming-icon">♨</span><h2>Настройка Ferroli</h2><p>Здесь появится сопоставление датчиков Tuya с комнатами, розетка котла и параметры термостата.</p><span class="coming-note">Раздел подготовлен · этап 3</span></article>
+  </section>
+
+  <!-- Logs placeholder for stage 4 -->
+  <section id="page-logs" class="page">
+    <div class="page-heading"><div><div class="eyebrow">ДИАГНОСТИКА</div><h1>Журнал событий</h1><p>Фильтрация и просмотр журнала MQTT будут добавлены на следующем этапе.</p></div></div>
+    <article class="panel-card coming-card"><span class="coming-icon">≡</span><h2>Журнал MQTT</h2><p>Здесь появятся уровни сообщений, поиск, пауза обновления и автоматическая прокрутка.</p><span class="coming-note">Раздел подготовлен · этап 4</span></article>
+  </section>
+
+  <!-- Settings -->
+  <section id="page-settings" class="page">
+    <div class="card">
+      <h2>Network and MQTT settings</h2>
+      <form id="form">
+        <div class="row">
+          <div>
+            <label>Wi-Fi SSID</label>
+            <input id="w_ssid" required>
+          </div>
+          <div>
+            <label>Wi-Fi password</label>
+            <input id="w_pass" type="password" placeholder="Empty keeps current password">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>MQTT broker</label>
+            <input id="m_host" placeholder="192.168.1.10">
+          </div>
+          <div>
+            <label>Port</label>
+            <input id="m_port" type="number" min="1" max="65535">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>MQTT login</label>
+            <input id="m_user">
+          </div>
+          <div>
+            <label>MQTT password</label>
+            <input id="m_pass" type="password" placeholder="Empty keeps current password">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Topic prefix</label>
+            <input id="m_pref">
+          </div>
+          <div>
+            <label>Poll interval, seconds</label>
+            <input id="poll_s" type="number" min="10" max="3600">
+          </div>
+        </div>
+
+        <label>OTA update password (8-64 characters)</label>
+        <input id="ota_pass" type="password" minlength="8" maxlength="64" pattern="[!-~]{8,64}" title="8-64 printable ASCII characters, no spaces" placeholder="Empty keeps current password">
+        <div class="hint">Used to authorize firmware uploads. Configure it here before using OTA.</div>
+
+        <label>Legacy device name/ID filter (optional)</label>
+        <input id="d_filter" placeholder="Leave empty when using the device selector">
+        <div class="hint">Changes require ESP restart. Passwords remain unchanged when left empty.</div>
+
+        <div class="savebar">
+          <span id="notice" class="notice">Configuration is stored on the ESP.</span>
+          <button id="save" type="submit">Save settings</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Tuya Login -->
+  <section id="page-tuya" class="page">
+    <div class="card" style="max-width:600px">
+      <h2>Tuya Smart Life login</h2>
+      <label>User Code from the app</label>
+      <input id="ucode" placeholder="User Code">
+      <div class="actions">
+        <button type="button" onclick="reqQr()">Get QR code</button>
+        <button type="button" class="secondary" onclick="checkLogin()">Check login</button>
+      </div>
+      <div id="qrBox" class="hint"></div>
+    </div>
+  </section>
+
+  <!-- Firmware OTA -->
+  <section id="page-ota" class="page">
+    <div class="card" style="max-width:680px">
+      <h2>Firmware update</h2>
+      <div class="hint">Set an OTA password in Settings first, save, and wait for the ESP to restart. Upload a PlatformIO firmware .bin file. Do not disconnect power during update.</div>
+      <label>OTA password</label>
+      <input id="otaAuth" type="password" minlength="8" maxlength="64" pattern="[!-~]{8,64}" autocomplete="current-password">
+      <label>Firmware binary (.bin)</label>
+      <input id="firmwareFile" type="file" accept=".bin,application/octet-stream">
+      <div class="actions">
+        <button id="uploadFirmware" type="button" onclick="uploadFirmware()">Upload and install</button>
+      </div>
+      <div class="bar" style="height:8px"><i id="uploadProgress"></i></div>
+      <div id="otaMessage" class="hint">The ESP will restart when installation completes.</div>
+    </div>
+  </section>
+
+    </main>\n  </div>\n  <script src="demo.js?v=portfolio-demo-1" defer></script>
+</body>
+</html>
