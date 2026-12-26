@@ -492,9 +492,9 @@ function updateUIfromMqtt() {
     const eout = Number(lastData.energy_out);
     setText('energy-consumed-val', isNaN(eout) ? '0.00Wh' : eout.toFixed(2) + 'Wh');
     const tmos = Number(lastData.t_mos);
-    setText('temp-mos', isNaN(tmos) ? '0°C' : tmos + '°C');
+    setText('temp-mos', isNaN(tmos) ? '0.0°C' : tmos.toFixed(1) + '°C');
     const tbox = Number(lastData.t_box);
-    setText('temp-t1', isNaN(tbox) ? '0°C' : tbox + '°C');
+    setText('temp-t1', isNaN(tbox) ? '0.0°C' : tbox.toFixed(1) + '°C');
     const uptimeSec = Number(lastData.uptime);
     setText('footer_uptime', formatUptime(uptimeSec));
     const eta = calculateEta(soc, a, lastData);
