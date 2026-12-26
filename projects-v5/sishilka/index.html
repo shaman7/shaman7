@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проект 16 — Управление сушилкой · DEMO</title>
+    <!-- Отключает ошибку 500 (Internal Server Error) для favicon.ico -->
+    <link rel="icon" href="data:,">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent-color: #ff9800;
+            --accent-hover: #e68a00;
+            --danger-color: #f44336;
+            --danger-hover: #d32f2f;
+            --text-color: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        h2, h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--danger-color);
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .status-dot.online {
+            background-color: #4caf50;
+        }
+
+        .grid-presets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            background-color: #2c2c2c;
+            color: var(--text-color);
+            border: 1px solid #444;
+            padding: 14px 10px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button.btn-accent {
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+        }
+
+        button.btn-accent:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button.btn-power {
+            background-color: var(--danger-color);
+            color: #fff;
+            border: none;
+            grid-column: span 3;
+            font-size: 18px;
+            padding: 16px;
+        }
+
+        button.btn-power:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .preset-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 16px 10px;
+        }
+
+        .preset-btn span {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+
+        #log-panel {
+            font-family: monospace;
+            font-size: 12px;
+            background: #000;
+            padding: 10px;
+            border-radius: 8px;
+            max-height: 100px;
+            overflow-y: auto;
+            color: #00ff00;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Карточка статуса -->
+    <div class="card">
+        <h2>Дегидратор</h2>
+        <div class="status-bar">
+            <span>Соединение:</span>
+            <span id="status-text"><span class="status-dot" id="status-dot"></span> Отключено</span>
+        </div>
+    </div>
+
+    <!-- Карточка пресетов -->
+    <div class="card">
+        <h3>Пресеты</h3>
+        <div class="grid-presets">
+            <button class="preset-btn btn-accent">
+                🥩 Джерки / Мясо
+                <span>70°C | 8-10ч</span>
+            </button>
+            <button class="preset-btn btn-accent">
+                🐟 Рыба
+                <span>65°C | 6-8ч</span>
+            </button>
+            <button class="preset-btn btn-accent">
+                🍎 Фрукты / Овощи
+                <span>55°C | 6ч</span>
+            </button>
+            <button class="preset-btn btn-accent">
+                🌿 Травы / Грибы
+                <span>40°C | 4ч</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Карточка ручного управления -->
+    <div class="card">
+        <h3>Ручное управление</h3>
+        <div class="grid-controls">
+            <button class="btn-power">⏁ ВКЛ / ВЫКЛ ('0')</button>
+
+            <button>🌡️ ТЕМП ('T')</button>
+            <button>➕ ПЛЮС ('+')</button>
+            <button>⏱️ ВРЕМЯ ('V')</button>
+
+            <button>💡 ПОДСВ ('L')</button>
+            <button>➖ МИНУС ('-')</button>
+            <button>🔄 СБРОС</button>
+        </div>
+    </div>
+
+    <!-- Панель логов -->
+    <div class="card">
+        <h3>Лог событий</h3>
+        <div id="log-panel">Ожидание подключения...</div>
+    </div>
+
+</div>
+
+
+
+  <script src="demo.js?v=1" defer></script>
+</body>
+</html>
