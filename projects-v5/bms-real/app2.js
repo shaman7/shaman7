@@ -583,9 +583,24 @@ function updateUIfromMqtt() {
     }
 }
 
+function formatTemperatureDisplay(value) {
+    const numericValue = typeof value === 'number'
+        ? value
+        : Number.parseFloat(String(value).replace(',', '.'));
+    return Number.isFinite(numericValue) ? numericValue.toFixed(1) + '°C' : '0.0°C';
+}
+
 function setText(id, val) {
     const el = document.getElementById(id);
-    if (el) el.textContent = val;
+    if (!el) return;
+
+    // Единая защита формата: все обновления температурных полей проходят здесь.
+    if (id === 'temp-mos' || id === 'temp-t1') {
+        el.textContent = formatTemperatureDisplay(val);
+        return;
+    }
+
+    el.textContent = val;
 }
 
 function smooth(prev, next, alpha = 0.2) {
