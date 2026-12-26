@@ -12,7 +12,8 @@
 - `favicon.svg`: `5c3c58a133699f21892229c3fddde8c1dd56d92c`
 
 ## Demo-only changes
-- Added a clearly marked local demo control strip.
+- Added a local demo control strip, hidden by default; it is shown only when the page is opened with `?demo=1`.
+- The ordinary project URL displays the original BMS interface without added demo controls.
 - MQTT client script is not loaded.
 - The demo build bypasses `connectMQTT()` and supplies synthetic telemetry to the original UI update functions.
 - Charge/discharge controls are inert in demo mode; no broker, BMS, ESP32 or hardware commands are contacted.
