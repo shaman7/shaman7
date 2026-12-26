@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>shaman7 — проекты</title>
-  <meta name="description" content="Проекты shaman7: прошивки ESP32/ESP8266, умный дом, MQTT, ретро-радио, настольные часы, дашборды и инструменты разработки." />
+  <title>shaman7 — проекты · мобильный предпросмотр v3</title>
+<meta name="description" content="Проекты shaman7: прошивки ESP32/ESP8266, умный дом, MQTT, ретро-радио, настольные часы, дашборды и инструменты разработки." />
   <meta name="theme-color" content="#0d1117" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <style>
@@ -652,26 +652,174 @@
       .project, .btn, .project .thumb img { transition: none; }
     }
 
-    /* ---------- Responsive ---------- */
+    /* ---------- Responsive layout ---------- */
     @media (max-width: 1000px) {
-      .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 56px; }
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        padding-top: 54px;
+      }
       .hero-art .frame { transform: none; }
       .private-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 760px) {
-      .nav a:not(.nav-github) { display: none; }
-      .public-grid { grid-template-columns: 1fr; }
-      .stack-panel { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      section { padding: 42px 0; }
-      .section-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .wrap { width: min(100% - 30px, var(--maxw)); }
+
+      .site-header .wrap {
+        min-height: 0;
+        padding-top: 9px;
+        padding-bottom: 9px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 12px;
+      }
+      .logo { font-size: 1rem; }
+      .nav {
+        order: 2;
+        flex: 1 0 100%;
+        min-width: 0;
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        padding: 2px 0 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav a:not(.nav-github) {
+        display: inline-flex;
+        flex: 0 0 auto;
+        padding: 6px 11px;
+        border: 1px solid var(--border-soft);
+        border-radius: 999px;
+        background: rgba(22, 27, 34, .55);
+        font-size: .82rem;
+      }
+      .nav .nav-github {
+        flex: 0 0 auto;
+        padding: 6px 12px;
+        font-size: .82rem;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        padding: 34px 0 30px;
+      }
+      .hero h1 {
+        font-size: clamp(2.05rem, 9vw, 3rem);
+        line-height: 1.06;
+      }
+      .eyebrow {
+        margin-bottom: 15px;
+        padding: 6px 10px;
+        font-size: .7rem;
+        letter-spacing: .07em;
+      }
+      .hero p.lead {
+        margin-bottom: 22px;
+        font-size: .98rem;
+        line-height: 1.55;
+      }
+      .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 9px;
+        margin-bottom: 22px;
+      }
+      .hero-actions .btn {
+        width: 100%;
+        min-height: 46px;
+      }
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-width: none;
+      }
+      .stat { min-width: 0; padding: 11px 12px; }
+      .stat b { font-size: 1.28rem; }
+      .stat:last-child b { font-size: .95rem; overflow-wrap: anywhere; }
+
+      .hero-art .frame { border-radius: 16px; }
+      .hero-art img {
+        aspect-ratio: 16 / 9;
+        max-height: 210px;
+        object-fit: cover;
+      }
+      .hero-art .caption {
+        padding: 9px 11px;
+        font-size: .7rem;
+        flex-wrap: wrap;
+      }
+
+      section { padding: 34px 0; scroll-margin-top: 112px; }
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+        margin-bottom: 18px;
+      }
+      .section-head h2 { font-size: 1.58rem; }
+      .section-head p { font-size: .92rem; }
+      .count-pill { align-self: flex-start; }
+
+      .public-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+      .private-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .project { min-width: 0; border-radius: 15px; }
+      .project .thumb { aspect-ratio: 16 / 9; }
+      .private-grid .project .thumb { aspect-ratio: 16 / 10; }
+      .project .thumb .badges { left: 9px; top: 9px; gap: 5px; }
+      .badge { font-size: .66rem; padding: 4px 7px; }
+      .project .body, .private-grid .project .body {
+        min-width: 0;
+        padding: 15px;
+        gap: 10px;
+      }
+      .project h3, .private-grid .project h3 { font-size: 1.08rem; }
+      .project .tagline, .private-grid .project .tagline {
+        font-size: .88rem;
+        line-height: 1.5;
+      }
+      .features { font-size: .84rem; }
+      .tags { gap: 6px; }
+      .tag { font-size: .68rem; padding: 4px 7px; }
+      .project .actions .btn { width: 100%; min-height: 42px; }
+
+      .privacy-note { padding: 12px 13px; font-size: .84rem; }
+      .stack-panel {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 17px;
+        gap: 18px;
+      }
+      .chips { gap: 6px; }
+      .chip { font-size: .77rem; padding: 5px 9px; }
+      .site-footer { padding: 22px 0 30px; font-size: .8rem; }
+      .site-footer .wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
     }
 
-    @media (max-width: 560px) {
-      .private-grid { grid-template-columns: 1fr; }
-      .wrap { width: min(100% - 28px, var(--maxw)); }
-      .hero { padding: 40px 0 46px; }
+    @media (max-width: 480px) {
+      .private-grid { grid-template-columns: minmax(0, 1fr); }
+      .private-grid .project .thumb { aspect-ratio: 16 / 9; }
+      .project .body, .private-grid .project .body { padding: 16px; }
+      .project h3, .private-grid .project h3 { font-size: 1.12rem; }
+      .features { font-size: .87rem; }
+    }
+
+    @media (max-width: 360px) {
+      .wrap { width: calc(100% - 22px); }
+      .logo { font-size: .92rem; }
+      .hero h1 { font-size: 1.95rem; }
+      .hero-art .caption { align-items: flex-start; flex-direction: column; }
+      .section-head h2 { font-size: 1.42rem; }
+      .stat span { font-size: .7rem; }
     }
   </style>
 </head>
@@ -705,9 +853,9 @@
           <a class="btn btn-ghost" href="https://github.com/shaman7" target="_blank" rel="noopener">Профиль на GitHub ↗</a>
         </div>
         <div class="stats" role="list">
-          <div class="stat" role="listitem"><b>13</b><span>проектов</span></div>
+          <div class="stat" role="listitem"><b>17</b><span>проектов</span></div>
           <div class="stat" role="listitem"><b>2</b><span>публичных</span></div>
-          <div class="stat" role="listitem"><b>11</b><span>приватных</span></div>
+          <div class="stat" role="listitem"><b>15</b><span>приватных</span></div>
           <div class="stat" role="listitem"><b>ESP32 · Python · JS</b><span>основной стек</span></div>
         </div>
       </div>
@@ -976,14 +1124,13 @@
 
         <article class="project reveal">
           <div class="thumb">
-            <img src="assets/bms.svg" alt="Иллюстрация: BMS CYD — интерфейс мониторинга батареи на цветном дисплее" loading="lazy" width="640" height="400" />
-            <div class="badges"><span class="badge private">private</span><span class="badge mono">архив v6.02 · сверка</span></div>
+            <img src="assets/bms-cyd.svg" alt="ESP32 CYD 320×240 с мониторингом LiFePO4 BMS и ячеек батареи" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span><span class="badge mono">v6.03</span></div>
           </div>
           <div class="body">
             <h3>BMS-CYD</h3>
             <p class="tagline">
-              Отдельная ветка проекта BMS для дисплея ESP32 CYD. Подготовлен архив v6.02;
-              обозначение версии в README исходного архива требует дополнительной сверки.
+              Автономный мониторинг LiFePO4 BMS на цветном дисплее ESP32 CYD 320×240 через BLE — без зависимости от Wi-Fi и MQTT.
             </p>
             <div class="tags">
               <span class="tag">ESP32</span><span class="tag">CYD 320×240</span><span class="tag">PlatformIO</span><span class="tag">BMS</span>
@@ -993,7 +1140,7 @@
 
         <article class="project reveal">
           <div class="thumb">
-            <img src="assets/auna.svg" alt="Иллюстрация: eRadio CYD — радио на ESP32 с цветным дисплеем" loading="lazy" width="640" height="400" />
+            <img src="assets/eradio-cyd.svg" alt="Интернет-радио на ESP32 CYD с экраном станции и частотной шкалой" loading="lazy" width="640" height="400" />
             <div class="badges"><span class="badge private">private</span><span class="badge mono">архив v2.5.3</span></div>
           </div>
           <div class="body">
@@ -1009,7 +1156,7 @@
         </article>
       
         <article class="project reveal">
-          <div class="thumb" style="display:grid;place-items:center;font-size:5rem;background:radial-gradient(circle at 50% 45%,rgba(188,140,255,.24),rgba(13,17,23,.96) 70%)" aria-label="EUF Core">🧠</div>
+          <div class="thumb"><img src="assets/euf-core.svg" alt="Модульная архитектура EUF Core с оркестрацией агентов и контролем релизов" loading="lazy" width="640" height="400" /></div>
           <div class="body">
             <h3>EUF Core</h3>
             <p class="tagline">Модульная платформа инженерной работы: агентная оркестрация, планирование, выполнение задач, контроль качества, безопасность и управление релизами.</p>
@@ -1019,7 +1166,7 @@
         </article>
 
         <article class="project reveal">
-          <div class="thumb" style="display:grid;place-items:center;font-size:5rem;background:radial-gradient(circle at 50% 45%,rgba(88,166,255,.24),rgba(13,17,23,.96) 70%)" aria-label="SKIPPER">🚤</div>
+          <div class="thumb"><img src="assets/skipper.svg" alt="RC-прикормочный катер с GPS-маршрутом, компасом и сигналом пульта" loading="lazy" width="640" height="400" /></div>
           <div class="body">
             <h3>SKIPPER</h3>
             <p class="tagline">Система ручного управления RC-катером на ESP32-C3 с FlySky iBUS, веб-панелью, GPS, компасом и навигационными расчётами.</p>
@@ -1029,7 +1176,7 @@
         </article>
 
         <article class="project reveal">
-          <div class="thumb" style="display:grid;place-items:center;font-size:5rem;background:radial-gradient(circle at 50% 45%,rgba(240,136,62,.22),rgba(13,17,23,.96) 70%)" aria-label="Сушилка">🍇</div>
+          <div class="thumb"><img src="assets/dehydrator.svg" alt="Сенсорная сушилка с потоками тёплого воздуха, температурой и WebSocket" loading="lazy" width="640" height="400" /></div>
           <div class="body">
             <h3>Сушилка</h3>
             <p class="tagline">Модуль дистанционного управления сенсорной сушилкой на ESP32-C3 Mini с эмуляцией касаний, WebSocket, UART и готовыми пресетами.</p>
@@ -1039,7 +1186,7 @@
         </article>
 
         <article class="project reveal">
-          <div class="thumb" style="display:grid;place-items:center;font-size:5rem;background:radial-gradient(circle at 50% 45%,rgba(57,211,83,.2),rgba(13,17,23,.96) 70%)" aria-label="Smart Mirror">🪞</div>
+          <div class="thumb"><img src="assets/smart-mirror.svg" alt="Умное зеркало с двухканальной COLD/WARM подсветкой и графиком яркости" loading="lazy" width="640" height="400" /></div>
           <div class="body">
             <h3>Smart Mirror</h3>
             <p class="tagline">Умное зеркало на ESP32-C3 с двухканальной подсветкой COLD/WARM, пресетами, PIR-автоматикой, сенсорным управлением и веб-панелью.</p>
