@@ -9,6 +9,7 @@ document.querySelectorAll('.card h2').forEach(h=>h.addEventListener('click',()=>
 document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('change',()=>toast('параметр изменён только в браузере')));
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>toast((b.textContent||b.title||'Действие').trim().slice(0,50)+' · без отправки на часы')));
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();toast('сохранение отключено')}));
+document.querySelectorAll('a[href="#demo-export"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toast('экспорт настроек отключён в DEMO')}));
 const drop=$('drop');if(drop){drop.addEventListener('dragover',e=>e.preventDefault());drop.addEventListener('drop',e=>{e.preventDefault();toast('загрузка файлов отключена')})}
 if($('brightness'))$('brightness').value=72;
 }
