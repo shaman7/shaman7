@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AUNA ONE - Pro Retro Radio v2.9.3</title>
+<meta name="description" content="AUNA ONE — ретро-радио в одном HTML-файле: онлайн-станции, эквалайзер, VU-метр и связь с ESP32 по WebSocket.">
+<meta name="theme-color" content="#080706">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+  700&family=Playfair+Display:ital,wght@1,600&family=Roboto+Condensed:wght@400;700&display=swap');
+
+  :root {
+    --bg-void: #080706;
+    --panel-dark: #140e08;
+    --panel-mid: #1e150c;
+    --panel-lift: #2b1d10;
+    --brass-border: #6d4f24;
+    --brass-bright: #d4a857;
+    --gold-text: #f4d088;
+    --gold-cream: #fff1c4;
+    --gold-muted: #9e7d47;
+    --amber-glow: #e58e1a;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: var(--bg-void);
+    color: var(--gold-text);
+    font-family: 'Roboto Condensed', 'Segoe UI', Roboto, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 6px;
+  }
+
+  .radio-unit {
+    width: 100%;
+    max-width: 440px;
+    min-width: 0;
+    min-height: calc(100dvh - 12px);
+    background: linear-gradient(180deg, #1a120b 0%, #0d0804 100%);
+    border: 2px solid #4d3719;
+    border-radius: 16px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,224,150,0.14);
+  }
+
+  /* 1. TFT-ЭКРАН */
+  .tft-screen {
+    width: 100%;
+    background: radial-gradient(circle at 50% 45%, #2b1c10 0%, #0a0704 100%);
+    border: 4px solid #261d14;
+    border-radius: 11px;
+    box-shadow: 0 0 0 1px #543d20, inset 0 0 22px rgba(0,0,0,0.92);
+    padding: 5px 6px;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .glass-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 36%, rgba(0,0,0,0.22) 100%);
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .inner-frame {
+    border: 1.5px solid #8c6a38;
+    border-radius: 6px;
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    border-bottom: 1px solid #4a371d;
+    padding-bottom: 4px;
+    gap: 4px;
+  }
+  .top-group { display: flex; align-items: center; gap: 4px; }
+
+  .pill-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255, 217, 125, 0.1);
+    border: 1px solid #6e4e20;
+    color: #ffd97d;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    font-weight: 700;
+  }
+  .pill-badge.esp { background: rgba(74, 222, 128, 0.15); border-color: #4ade80; color: #86efac; }
+  .pill-badge.sleep-on { background: rgba(56, 189, 248, 0.16); border-color: #38bdf8; color: #bae6fd; }
+  .pill-badge.fs-on { background: rgba(245, 158, 11, 0.25); border-color: #fbbf24; color: #fffbeb; }
+
+  .brand-title { color: var(--gold-cream); font-size: 13px; letter-spacing: 1.8px; white-space: nowrap; }
+  .clock { font-family: 'Orbitron', monospace, sans-serif; color: var(--gold-cream); font-size: 11.5px; }
+
+  .station-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  /* Картинка / логотип играющей станции */
+  .station-art-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    border: 1.5px solid #8c6a38;
+    background: radial-gradient(circle at 30% 30%, #3d2812 0%, #120b05 100%);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.8), inset 0 0 6px rgba(255, 217, 125, 0.15);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .station-art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.25s ease, transform 0.3s ease;
+  }
+  .station-art-wrap.playing .station-art-img {
+    transform: scale(1.04);
+  }
+  .station-art-fallback {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffd97d;
+    text-shadow: 0 0 6px rgba(229, 142, 26, 0.7);
+    letter-spacing: 0.5px;
+  }
+
+  .now-playing-badge {
+    background: linear-gradient(180deg, #c93b2b 0%, #7a1c10 100%);
+    border: 1px solid #ff8c7a;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 1.5px 5px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .pulse-dot { width: 5px; height: 5px; background: #fff; border-radius: 50%; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .station-info { text-align: center; flex: 1; min-width: 0; }
+  .station-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 2px;
+    min-width: 0;
+  }
+  .station-name {
+    font-size: clamp(18px, 4.8vw, 23px);
+    font-weight: 700;
+    color: #fff2cc;
+    text-shadow: 0 0 10px rgba(255, 190, 70, 0.65);
+    letter-spacing: 0.8px;
+    line-height: 1.08;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .station-sub { font-size: 10px; color: #d4a857; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .mini-eq { display: flex; align-items: flex-end; gap: 2px; height: 22px; width: 28px; justify-content: flex-end; flex-shrink: 0; }
+  .eq-bar { width: 3.5px; background: linear-gradient(to top, #d97706, #fef08a); border-radius: 1px 1px 0 0; transition: height 0.08s ease-out; }
+
+  .rds-ticker-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(12, 7, 3, 0.78);
+    border: 1px solid #4a371d;
+    border-radius: 4px;
+    padding: 3px 6px;
+    overflow: hidden;
+  }
+  .rds-tag { background: #3d2812; border: 1px solid #8c6a38; color: #ffd97d; font-size: 8px; font-weight: 700; padding: 1px 4px; border-radius: 2px; flex-shrink: 0; }
+  .rds-marquee-wrap { flex: 1; overflow: hidden; white-space: nowrap; }
+  .rds-text { display: inline-block; font-size: 11px; font-weight: 700; color: #fff2cc; }
+  .rds-text.scrolling { padding-left: 100%; animation: rdsScroll 16s linear infinite; }
+  @keyframes rdsScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+  .tuner-dial-box {
+    background: radial-gradient(circle at 0% 50%, rgba(255,175,65,0.3) 0%, transparent 25%),
+                radial-gradient(circle at 100% 50%, rgba(255,175,65,0.3) 0%, transparent 25%),
+                linear-gradient(180deg, #0e0905 0%, #26180c 50%, #0e0905 100%);
+    border: 1.5px solid #8c6a38;
+    border-radius: 5px;
+    padding: 5px 6px;
+    position: relative;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .station-markers { position: absolute; left: 26px; right: 24px; top: 1px; height: 5px; pointer-events: none; }
+  .st-dot { position: absolute; width: 4px; height: 4px; background: #ffd97d; border-radius: 50%; transform: translateX(-50%); pointer-events: auto; cursor: pointer; }
+  .scale-row { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+  .scale-row.fm { border-bottom: 1px solid #3d2b16; padding-bottom: 1px; margin-bottom: 1px; }
+  .band-label { font-weight: 700; font-size: 10.5px; color: #f4d088; width: 22px; }
+  .band-unit { font-size: 8.5px; color: #a68246; width: 22px; text-align: right; }
+  .ticks-container { flex: 1; display: flex; justify-content: space-between; align-items: center; padding: 0 3px; position: relative; z-index: 2; }
+  .freq-num { font-size: 10px; color: #f0cc84; }
+  .ticks-bg { position: absolute; left: 26px; right: 24px; top: 0; bottom: 0; background-image: repeating-linear-gradient(to right, #a67f44 0px, #a67f44 1px, transparent 1px, transparent 6px); opacity: 0.4; }
+  .tuner-needle { position: absolute; top: 1px; bottom: 1px; left: 48%; width: 2.5px; background: #ff3b1f; box-shadow: 0 0 6px #ff3b1f; z-index: 5; }
+
+  .meters-stage { cursor: pointer; border-radius: 5px; transition: opacity 0.12s; }
+  .meters-stage:active { opacity: 0.85; }
+  .view-tuner { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .analog-meter {
+    flex: 1;
+    max-width: 132px;
+    min-width: 0;
+    height: 60px;
+    background: radial-gradient(circle at 50% 90%, #fff7d6 0%, #e8ba61 65%, #99661d 100%);
+    border: 1.5px solid #785828;
+    border-radius: 5px;
+    position: relative;
+    overflow: hidden;
+  }
+  .meter-svg { width: 100%; height: 100%; }
+  .meter-needle { transform-origin: 92px 72px; transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  .meter-label { position: absolute; bottom: 1px; width: 100%; text-align: center; font-size: 8px; font-weight: 700; color: #3d260a; }
+
+  .center-emblem { text-align: center; padding: 0 2px; }
+  .script-title { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 16px; color: #ffd97d; line-height: 1; }
+  .stereo-badge { display: inline-block; margin-top: 3px; padding: 1px 5px; font-size: 8px; font-weight: 700; color: #4a2c24; border: 1px solid #4a2c24; border-radius: 3px; }
+  .stereo-badge.lit { color: #ff4d36; border-color: #ff4d36; background: rgba(255,50,30,0.18); }
+
+  .view-vu { display: none; justify-content: space-around; align-items: center; gap: 8px; height: 104px; }
+  .big-vu-meter { flex: 1; height: 102px; background: radial-gradient(circle at 50% 85%, #fff8dc 0%, #e6b85c 70%, #8f5e18 100%); border: 1.5px solid #6e4e20; border-radius: 6px; position: relative; overflow: hidden; }
+  .big-needle { transform-origin: 140px 142px; transition: transform 0.09s ease-out; }
+
+  .spectrum-view { display: none; height: 104px; flex-direction: column; justify-content: space-between; gap: 2px; padding: 4px 6px 2px; border: 1px solid #8c6a38; border-radius: 4px; background: #100a05; }
+  .spectrum-head { display: flex; justify-content: space-between; color: #ffd97d; font-size: 8.5px; font-weight: 700; }
+  #spectrumCanvas { display: block; width: 100%; height: 74px; flex: 1; min-height: 0; }
+  .spectrum-scale { display: flex; justify-content: space-between; color: #a68246; font-size: 8px; }
+
+  .screen-footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #4a371d;
+    padding-top: 4px;
+    gap: 6px;
+  }
+  .audio-status-line { font-size: 9px; color: #a68246; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  .audio-status-line.ok { color: #8bd49a; }
+  .audio-status-line.warn { color: #ffd27d; }
+  .audio-status-line.error { color: #ff8b78; }
+
+  /* Нижняя секция органов управления, которая растягивается на высоту экрана телефона */
+  .bottom-controls-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .control-deck {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .transport-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-track {
+    height: 48px;
+    background: linear-gradient(180deg, #261b10 0%, #170f08 100%);
+    border: 1px solid var(--brass-border);
+    border-radius: 10px;
+    color: var(--gold-cream);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-track:active { transform: scale(0.97); }
+
+  .btn-play-main {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe9a3 0%, #d49222 65%, #7d4d09 100%);
+    border: 2px solid #ffd97d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .btn-play-main:active { transform: scale(0.94); }
+  .btn-play-main.playing { box-shadow: 0 0 18px rgba(229, 142, 26, 0.65); }
+
+  .volume-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0c0805;
+    border: 1px solid #362514;
+    border-radius: 9px;
+    padding: 6px 8px;
+  }
+
+  .vol-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: var(--panel-mid);
+    border: 1px solid #4f381a;
+    color: var(--gold-cream);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .vol-icon-btn.muted { border-color: #dc2626; background: rgba(220, 38, 38, 0.18); color: #fca5a5; }
+  .vol-slider { flex: 1; min-width: 0; height: 6px; accent-color: var(--amber-glow); cursor: pointer; }
+  .vol-pct { font-family: 'Orbitron', monospace, sans-serif; font-size: 11px; font-weight: 700; color: var(--gold-cream); min-width: 34px; text-align: right; flex-shrink: 0; }
+
+  .drawer-toggles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .drawer-btn {
+    height: 42px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border-dim);
+    border-radius: 9px;
+    color: var(--gold-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .drawer-btn.open {
+    background: var(--panel-lift);
+    border-color: var(--brass-bright);
+    color: var(--gold-cream);
+  }
+
+  .drawer-container {
+    display: none;
+    background: var(--panel-dark);
+    border: 1px solid var(--brass-border);
+    border-radius: 11px;
+    padding: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .drawer-container.visible { display: block; }
+
+  .drawer-page { display: none; flex-direction: column; gap: 8px; }
+  .drawer-page.active { display: flex; }
+
+  .toolbar-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .search-input {
+    flex: 1;
+    min-width: 140px;
+    background: #0d0905;
+    border: 1px solid #4a3519;
+    border-radius: 6px;
+    color: var(--gold-cream);
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+  .search-input:focus { outline: none; border-color: var(--brass-bright); }
+
+  .mini-btn {
+    height: 32px;
+    padding: 0 9px;
+    background: var(--panel-mid);
+    border: 1px solid #593f1d;
+    border-radius: 6px;
+    color: var(--gold-text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .mini-btn.active { background: #6b3b0c; border-color: var(--amber-glow); color: #fff; }
+  .mini-btn.danger { border-color: #7f2d2d; color: #fca5a5; }
+
+  .stations-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .station-tile, .sub-card, .drawer-container, .control-deck {
+    min-width: 0;
+  }
+
+  .station-tile {
+    background: var(--panel-mid);
+    border: 1px solid #382714;
+    border-radius: 7px;
+    padding: 8px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .station-tile.active {
+    border-color: var(--amber-glow);
+    background: linear-gradient(180deg, #3a220b 0%, #211306 100%);
+  }
+  .tile-top { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--gold-muted); font-weight: 700; }
+  .station-tile.active .tile-top { color: #ffd97d; }
+  .tile-name { font-size: 12px; font-weight: 700; color: var(--gold-cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sub-card {
+    background: #0d0905;
+    border: 1px solid #332312;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .sub-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 700; color: var(--gold-cream); gap: 6px; flex-wrap: wrap; }
+
+  .eq-sliders { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .eq-band { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .eq-band input { width: 100%; height: 84px; writing-mode: vertical-lr; direction: rtl; accent-color: var(--amber-glow); cursor: pointer; }
+  .eq-band output { font-size: 8.5px; color: #ffd27d; font-weight: 700; }
+  .eq-band small { font-size: 8px; color: var(--gold-muted); }
+
+  .row-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+  .row-ctrl input[type=range] { flex: 1; accent-color: var(--amber-glow); }
+  .row-val { min-width: 36px; text-align: right; color: #ffd27d; font-weight: 700; font-size: 10.5px; }
+
+  .clean-select, .clean-input {
+    background: var(--panel-mid);
+    border: 1px solid #593f1d;
+    border-radius: 5px;
+    color: var(--gold-cream);
+    padding: 5px 7px;
+    font-family: inherit;
+    font-size: 11.5px;
+  }
+
+  .form-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; }
+  .clean-select, .clean-input { min-width: 0; width: 100%; }
+  .toolbar-row .clean-input, .sub-card .clean-input { width: auto; }
+  .form-2col .full { grid-column: 1 / -1; }
+  .stations-list { display: flex; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto; }
+  .station-row { display: flex; align-items: center; justify-content: space-between; background: var(--panel-mid); border: 1px solid transparent; border-radius: 5px; padding: 5px 7px; gap: 6px; }
+  .esp-log { background: #070503; border: 1px solid #2e1f10; border-radius: 5px; padding: 6px; font-family: monospace; font-size: 10px; color: #86efac; height: 75px; overflow-y: auto; white-space: pre-wrap; }
+
+  .toast-notify {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #251609;
+    border: 1px solid #ffd97d;
+    color: #fff2cc;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .toast-notify.show { opacity: 1; }
+
+  /* На ПК (> 768px) корпус не растягивается на всю высоту экрана, а остается настольным модулем */
+  @media (min-width: 768px) {
+    .radio-unit { max-width: 580px; min-height: auto; justify-content: flex-start; padding: 16px; gap: 14px; border-radius: 18px; }
+    .bottom-controls-stack { flex: initial; justify-content: flex-start; gap: 12px; }
+    .inner-frame { padding: 10px 14px; gap: 10px; }
+    .station-art-wrap { width: 52px; height: 52px; }
+    .station-name { font-size: 27px; }
+    .analog-meter { max-width: 190px; height: 76px; }
+    .view-vu, .spectrum-view { height: 132px; }
+    .big-vu-meter { height: 128px; }
+    #spectrumCanvas { height: 100px; }
+    .btn-track { height: 50px; font-size: 14px; }
+    .btn-play-main { width: 64px; height: 64px; }
+    .drawer-btn { height: 42px; font-size: 13px; }
+    .drawer-container { max-height: 360px; padding: 14px; }
+    .stations-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .eq-band input { height: 105px; }
+    .stations-list { max-height: 165px; }
+    .esp-log { height: 95px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="radio-unit">
+
+  <!-- 1. TFT-ЭКРАН -->
+  <div class="tft-screen">
+    <div class="glass-overlay"></div>
+    <div class="inner-frame">
+      <div class="top-bar">
+        <div class="top-group">
+          <span class="pill-badge" id="backendBadge">MOCK</span>
+          <span class="pill-badge" id="btnSleepTimer">💤 OFF</span>
+          <button class="pill-badge" id="btnFullscreen" title="Во весь экран">⛶</button>
+        </div>
+        <div class="brand-title">AUNA ONE <span style="font-size:9px; color:#a68246;">v2.9.3</span></div>
+        <div class="top-group">
+          <span class="pill-badge" id="bufferBadge">BUF 0%</span>
+          <div class="clock" id="clock">21:45</div>
+        </div>
+      </div>
+
+      <div class="station-header">
+        <div class="station-art-wrap" id="stationArtWrap" title="Обложка / логотип станции">
+          <img class="station-art-img" id="stationArtImg" alt="Station cover" style="display:none;">
+          <span class="station-art-fallback" id="stationArtFallback">FM</span>
+        </div>
+
+        <div class="station-info">
+          <div class="station-meta-row">
+            <div class="now-playing-badge"><span class="pulse-dot"></span> <span id="statusBadge">STANDBY</span></div>
+            <div class="station-sub" id="stationSub">104.2 FM • ROCK</div>
+          </div>
+          <div class="station-name" id="stationName">RADIO ROKS</div>
+        </div>
+
+        <div class="mini-eq" id="miniEq">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        </div>
+      </div>
+
+      <div class="rds-ticker-bar">
+        <span class="rds-tag">ICY</span>
+        <div class="rds-marquee-wrap" id="rdsWrap">
+          <span class="rds-text" id="rdsTrackText">ВЫБЕРИТЕ СТАНЦИЮ И НАЖМИТЕ PLAY</span>
+        </div>
+      </div>
+
+      <div class="tuner-dial-box" id="tunerBox">
+        <div class="station-markers" id="stationMarkers"></div>
+        <div class="ticks-bg"></div>
+        <div class="tuner-needle" id="tunerNeedle"></div>
+        <div class="scale-row fm">
+          <span class="band-label">FM</span>
+          <div class="ticks-container">
+            <span class="freq-num">88</span><span class="freq-num">90</span><span class="freq-num">92</span>
+            <span class="freq-num">94</span><span class="freq-num">96</span><span class="freq-num">98</span>
+            <span class="freq-num">100</span><span class="freq-num">102</span><span class="freq-num">104</span>
+            <span class="freq-num">106</span><span class="freq-num">108</span>
+          </div>
+          <span class="band-unit">MHz</span>
+        </div>
+        <div class="scale-row am">
+          <span class="band-label">AM</span>
+          <div class="ticks-container">
+            <span class="freq-num">530</span><span class="freq-num">600</span><span class="freq-num">700</span>
+            <span class="freq-num">800</span><span class="freq-num">1000</span><span class="freq-num">1200</span>
+            <span class="freq-num">1400</span><span class="freq-num">1600</span>
+          </div>
+          <span class="band-unit">kHz</span>
+        </div>
+      </div>
+
+      <div class="meters-stage" id="metersStage" title="Нажмите для смены индикатора">
+        <div class="view-tuner" id="viewTuner">
+          <div class="analog-meter">
+            <svg class="meter-svg" viewBox="0 0 185 76">
+              <path d="M 25 60 A 75 75 0 0 1 160 60" fill="none" stroke="#4a3010" stroke-width="2"/>
+              <path d="M 125 45 A 75 75 0 0 1 160 60" fill="none" stroke="#b8291c" stroke-width="3.2"/>
+              <text x="31" y="47" font-size="8" fill="#4a3010" font-weight="bold">-20</text>
+              <text x="83" y="24" font-size="8" fill="#4a3010" font-weight="bold">-5</text>
+              <text x="119" y="33" font-size="8" fill="#3d260a" font-weight="bold">0</text>
+              <text x="144" y="46" font-size="8" fill="#b8291c" font-weight="bold">+3</text>
+              <line id="needleLeft" class="meter-needle" x1="92" y1="72" x2="92" y2="16" stroke="#b8291c" stroke-width="2.2"/>
+              <circle cx="92" cy="72" r="6" fill="#2b1b08"/>
+            </svg>
+            <div class="meter-label">LEFT</div>
+          </div>
+
+          <div class="center-emblem">
+            <div class="script-title">Stereo VU</div>
+            <div class="stereo-badge lit" id="stereoBadge">STEREO</div>
+          </div>
+
+          <div class="analog-meter">
+            <svg class="meter-svg" viewBox="0 0 185 76">
+              <path d="M 25 60 A 75 75 0 0 1 160 60" fill="none" stroke="#4a3010" stroke-width="2"/>
+              <path d="M 125 45 A 75 75 0 0 1 160 60" fill="none" stroke="#b8291c" stroke-width="3.2"/>
+              <text x="31" y="47" font-size="8" fill="#4a3010" font-weight="bold">-20</text>
+              <text x="83" y="24" font-size="8" fill="#4a3010" font-weight="bold">-5</text>
+              <text x="119" y="33" font-size="8" fill="#3d260a" font-weight="bold">0</text>
+              <text x="144" y="46" font-size="8" fill="#b8291c" font-weight="bold">+3</text>
+              <line id="needleRight" class="meter-needle" x1="92" y1="72" x2="92" y2="16" stroke="#b8291c" stroke-width="2.2"/>
+              <circle cx="92" cy="72" r="6" fill="#2b1b08"/>
+            </svg>
+            <div class="meter-label">RIGHT</div>
+          </div>
+        </div>
+
+        <div class="view-vu" id="viewVu">
+          <div class="big-vu-meter">
+            <svg width="100%" height="100%" viewBox="0 0 280 155">
+              <path d="M 35 115 A 115 115 0 0 1 245 115" fill="none" stroke="#4a3010" stroke-width="2.5"/>
+              <path d="M 185 88 A 115 115 0 0 1 245 115" fill="none" stroke="#c92a1d" stroke-width="5"/>
+              <text x="128" y="105" font-size="16" fill="#3d260a" font-weight="bold">VU L</text>
+              <line id="bigNeedleL" class="big-needle" x1="140" y1="142" x2="140" y2="30" stroke="#c92a1d" stroke-width="2.5"/>
+              <circle cx="140" cy="142" r="10" fill="#2b1b08"/>
+            </svg>
+          </div>
+          <div class="big-vu-meter">
+            <svg width="100%" height="100%" viewBox="0 0 280 155">
+              <path d="M 35 115 A 115 115 0 0 1 245 115" fill="none" stroke="#4a3010" stroke-width="2.5"/>
+              <path d="M 185 88 A 115 115 0 0 1 245 115" fill="none" stroke="#c92a1d" stroke-width="5"/>
+              <text x="128" y="105" font-size="16" fill="#3d260a" font-weight="bold">VU R</text>
+              <line id="bigNeedleR" class="big-needle" x1="140" y1="142" x2="140" y2="30" stroke="#c92a1d" stroke-width="2.5"/>
+              <circle cx="140" cy="142" r="10" fill="#2b1b08"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="spectrum-view" id="viewSpectrum">
+          <div class="spectrum-head"><span>SPECTRUM</span><span>20 BANDS</span></div>
+          <canvas id="spectrumCanvas" width="560" height="74"></canvas>
+          <div class="spectrum-scale"><span>35 Hz</span><span>250</span><span>1 kHz</span><span>4 kHz</span><span>16 kHz</span></div>
+        </div>
+      </div>
+
+      <div class="screen-footer-bar">
+        <div class="audio-status-line warn" id="audioEngineStatus">MOCK • ГОТОВ К ЗАПУСКУ</div>
+        <span id="viewModeHint" style="font-size:9px; color:#a68246; font-weight:700; flex-shrink:0;">VU ↻</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. НИЖНЯЯ СЕКЦИЯ УПРАВЛЕНИЯ И ВКЛАДОК -->
+  <div class="bottom-controls-stack">
+    <div class="control-deck">
+      <div class="transport-row">
+        <button class="btn-track" id="btnPrevStation">⏮ ПРЕД</button>
+        <button class="btn-play-main" id="btnMasterPlay" title="Play / Pause">
+          <svg id="svgPlay" viewBox="0 0 24 24" width="22" height="22" fill="#291605" style="margin-left:2px;"><polygon points="6,3 20,12 6,21"/></svg>
+          <svg id="svgPause" style="display:none;" viewBox="0 0 24 24" width="22" height="22" fill="#291605"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>
+        </button>
+        <button class="btn-track" id="btnNextStation">СЛЕД ⏭</button>
+      </div>
+
+      <div class="volume-strip">
+        <button class="vol-icon-btn" id="btnMute" title="Выключить звук">🔊</button>
+        <button class="vol-icon-btn" id="btnVolDown" title="Тише (−5%)">−</button>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="55">
+        <button class="vol-icon-btn" id="btnVolUp" title="Громче (+5%)">+</button>
+        <div class="vol-pct" id="volValue">55%</div>
+      </div>
+    </div>
+
+    <div class="drawer-toggles">
+      <button class="drawer-btn" data-drawer="pageStations">📻 Станции</button>
+      <button class="drawer-btn" data-drawer="pageSound">🎚️ Звук и EQ</button>
+      <button class="drawer-btn" data-drawer="pageSystem">⚙️ ESP32</button>
+    </div>
+
+    <div class="drawer-container" id="drawerContainer">
+      <section class="drawer-page" id="pageStations">
+        <div class="toolbar-row">
+          <input type="search" class="search-input" id="stationSearchInput" placeholder="Поиск станции или частоты...">
+          <button class="mini-btn" id="btnTuneDown" title="Шаг −">⏪</button>
+          <button class="mini-btn" id="btnAutoScan" title="Автопоиск">🛰️</button>
+          <button class="mini-btn" id="btnTuneUp" title="Шаг +">⏩</button>
+          <button class="mini-btn" id="btnToggleEditor" title="Добавить или изменить станции">✎ Список</button>
+        </div>
+
+        <div class="stations-grid" id="presetsGrid"></div>
+
+        <div class="sub-card" id="stationEditorPanel" style="display:none;">
+          <div class="sub-head">
+            <span>ДОБАВИТЬ / ИЗМЕНИТЬ СТАНЦИЮ</span>
+            <div style="display:flex; gap:4px;">
+              <button class="mini-btn" style="height:22px; font-size:10px; padding:0 6px;" id="btnExportJson">Экспорт</button>
+              <button class="mini-btn" style="height:22px; font-size:10px; padding:0 6px;" id="btnTriggerImport">Импорт</button>
+              <button class="mini-btn danger" style="height:22px; font-size:10px; padding:0 6px;" id="btnResetDefault">Сброс</button>
+              <input type="file" id="stationFileInput" accept=".json,application/json" style="display:none">
+            </div>
+          </div>
+          <div class="form-2col">
+            <input type="hidden" id="editStIndex" value="-1">
+            <input class="clean-input" id="newStName" placeholder="Название">
+            <input class="clean-input" id="newStFreq" type="number" step="0.1" min="88" max="108" placeholder="FM (88-108)">
+            <input class="clean-input" id="newStGenre" placeholder="Жанр">
+            <input class="clean-input" id="newStUrl" placeholder="URL потока">
+            <input class="clean-input full" id="newStLogo" placeholder="URL картинки / логотипа (необязательно)">
+            <button class="mini-btn full" id="btnAddStation">💾 Сохранить станцию</button>
+          </div>
+          <div class="stations-list" id="stationsManageList"></div>
+        </div>
+      </section>
+
+      <section class="drawer-page" id="pageSound">
+        <div class="sub-card">
+          <div class="sub-head">
+            <span>10-BAND EQUALIZER</span>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <select id="eqPreset" class="clean-select" style="padding:2px 5px; font-size:10.5px;">
+                <option value="custom">Custom</option>
+                <option value="flat">Flat</option>
+                <option value="rock">Rock</option>
+                <option value="jazz">Jazz</option>
+                <option value="pop">Pop</option>
+                <option value="classical">Classical</option>
+                <option value="bass">Bass</option>
+              </select>
+              <button class="mini-btn" style="height:24px; font-size:10px; padding:0 6px;" id="btnProcessorEnable">DSP: ВКЛ</button>
+              <button class="mini-btn" style="height:24px; font-size:10px; padding:0 6px;" id="btnEqReset">0 дБ</button>
+            </div>
+          </div>
+          <div class="eq-sliders">
+            <label class="eq-band"><output id="eqVal0">0</output><input id="eq0" type="range" min="-12" max="12" step="0.5" value="0"><small>31</small></label>
+            <label class="eq-band"><output id="eqVal1">0</output><input id="eq1" type="range" min="-12" max="12" step="0.5" value="0"><small>62</small></label>
+            <label class="eq-band"><output id="eqVal2">0</output><input id="eq2" type="range" min="-12" max="12" step="0.5" value="0"><small>125</small></label>
+            <label class="eq-band"><output id="eqVal3">0</output><input id="eq3" type="range" min="-12" max="12" step="0.5" value="0"><small>250</small></label>
+            <label class="eq-band"><output id="eqVal4">0</output><input id="eq4" type="range" min="-12" max="12" step="0.5" value="0"><small>500</small></label>
+            <label class="eq-band"><output id="eqVal5">0</output><input id="eq5" type="range" min="-12" max="12" step="0.5" value="0"><small>1k</small></label>
+            <label class="eq-band"><output id="eqVal6">0</output><input id="eq6" type="range" min="-12" max="12" step="0.5" value="0"><small>2k</small></label>
+            <label class="eq-band"><output id="eqVal7">0</output><input id="eq7" type="range" min="-12" max="12" step="0.5" value="0"><small>4k</small></label>
+            <label class="eq-band"><output id="eqVal8">0</output><input id="eq8" type="range" min="-12" max="12" step="0.5" value="0"><small>8k</small></label>
+            <label class="eq-band"><output id="eqVal9">0</output><input id="eq9" type="range" min="-12" max="12" step="0.5" value="0"><small>16k</small></label>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <div class="sub-head">
+            <span>ТЕМБР И ОБРАБОТКА</span>
+            <button class="mini-btn" style="height:24px; font-size:10px; padding:0 6px;" id="btnProcessorDefaults">Сброс</button>
+          </div>
+          <div class="row-ctrl">
+            <span>🔥 Лампа</span>
+            <input type="range" id="tubeAmount" min="0" max="100" step="1" value="25">
+            <span class="row-val" id="tubeAmountValue">25%</span>
+          </div>
+          <div class="row-ctrl">
+            <span>⚖️ Баланс</span>
+            <input type="range" id="stereoBalance" min="-100" max="100" step="1" value="0">
+            <span class="row-val" id="balanceValue">CENTER</span>
+          </div>
+          <div class="row-ctrl">
+            <label><input type="checkbox" id="lowCutEnabled"> Low Cut</label>
+            <select id="lowCutFreq" class="clean-select" style="padding:2px 5px; font-size:10.5px;">
+              <option value="40">40 Hz</option><option value="60">60 Hz</option>
+              <option value="80" selected>80 Hz</option><option value="100">100 Hz</option>
+            </select>
+            <label><input type="checkbox" id="monoEnabled"> MONO</label>
+          </div>
+          <div class="row-ctrl">
+            <label><input type="checkbox" id="limiterEnabled" checked> Лимитер пиков</label>
+            <label><input type="checkbox" id="noiseEnabled" checked> 📡 Шум эфира</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="drawer-page" id="pageSystem">
+        <div class="sub-card">
+          <div class="sub-head">
+            <span>WEBSOCKET СОЕДИНЕНИЕ</span>
+            <div style="display:flex; gap:4px;">
+              <button class="mini-btn" style="height:22px; font-size:10px; padding:0 6px;" id="btnEspPing">Ping</button>
+              <button class="mini-btn" style="height:22px; font-size:10px; padding:0 6px;" id="btnClearEspLog">Очистить</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <input class="clean-input" id="espWsUrlInput" style="flex:1; min-width:0;" value="ws://192.168.4.1/ws">
+            <button class="mini-btn" id="btnConnectWsNow">📡 Связь</button>
+            <button class="mini-btn" id="btnSelectMockDriver">Mock</button>
+          </div>
+          <label style="font-size:10.5px; color:var(--gold-muted); display:flex; align-items:center; gap:4px;">
+            <input type="checkbox" id="espAutoReconnect" checked> Автопереподключение Wi-Fi
+          </label>
+          <div class="esp-log" id="espLogBox"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-notify" id="toastNotify">Уведомление</div>
+
+  <script src="demo.js?v=1" defer></script>
+</body>
+</html>
