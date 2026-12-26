@@ -226,7 +226,9 @@ function startBmsDemo(){
  update();
  window.setInterval(update,1000);
 }
-\nfunction connectMQTT() {\n    if (window.BMS_DEMO_MODE) { startBmsDemo(); return; }
+
+function connectMQTT() {
+    if (window.BMS_DEMO_MODE) { startBmsDemo(); return; }
     const previousClient = client;
     manualDisconnect = false;
     mqttConnectionSeq += 1;
