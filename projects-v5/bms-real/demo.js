@@ -1,5 +1,6 @@
 window.BMS_DEMO_MODE=true;
 window.BMS_DEMO_CONTROL={mode:"discharge",load:4.8,balance:false,paused:false};
+if(new URLSearchParams(window.location.search).get("demo")==="1") document.querySelector(".portfolio-demo")?.classList.add("demo-visible");
 document.addEventListener("DOMContentLoaded",()=>{
  const c=window.BMS_DEMO_CONTROL;
  document.querySelectorAll("[data-demo-mode]").forEach(b=>b.addEventListener("click",()=>{
