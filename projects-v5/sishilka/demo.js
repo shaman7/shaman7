@@ -1,0 +1,8 @@
+/* Project 16 · Sishilka isolated DEMO. Commands are simulated locally. */
+(()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('log-panel');let on=false,temp=55,time='06:00';
+function log(s){const line='['+new Date().toLocaleTimeString('ru-RU')+'] '+s;panel.textContent=line+'\n'+panel.textContent.split('\n').slice(0,12).join('\n')}
+function state(){const t=$('status-text'),d=$('status-dot');if(t){t.textContent=on?'DEMO · включена':'DEMO · ожидание';if(d)d.className='status-dot '+(on?'online':'')}}
+function sendCmd(cmd){log('Команда '+cmd+' · симуляция, не отправлена на ESP32');if(cmd==='0')on=!on;else if(cmd.includes('T'))temp=Math.min(80,temp+5);else if(cmd.includes('+'))temp=Math.min(80,temp+1);else if(cmd.includes('-'))temp=Math.max(30,temp-1);else if(cmd.includes('V'))time='08:00';state()}
+window.sendCmd=sendCmd;
+function start(){state();log('DEMO готова · WebSocket отключён');document.querySelectorAll('.preset-btn').forEach(b=>b.addEventListener('click',()=>{const t=b.textContent.trim();if(t.includes('Мясо'))temp=70;else if(t.includes('Рыба'))temp=65;else if(t.includes('Фрукты'))temp=55;else temp=40;on=true;state();log('Пресет выбран: '+t.replace(/\s+/g,' '))}));document.querySelectorAll('.grid-controls button').forEach(b=>b.addEventListener('click',()=>{if(!b.textContent.includes('ВКЛ'))sendCmd(b.textContent)}))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
