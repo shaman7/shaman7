@@ -64,6 +64,8 @@ void onWsEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, void*,
 }
 
 void setupRoutes() {
+  server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
+
   server.on("/api/status", HTTP_GET, [](AsyncWebServerRequest* request) {
     request->send(200, "application/json", statusJson());
   });
@@ -131,6 +133,9 @@ void setup() {
 
 void loop() {
   const unsigned long now = millis();
+  if (!apMode && WiFi.status() != WL_CONNECTED && now >= 30000UL) {
+    startAccessPoint();
+  }
   if (!apMode && WiFi.status() != WL_CONNECTED &&
       now - lastWifiAttempt >= START_WIFI_RETRY_MS) {
     lastWifiAttempt = now;
