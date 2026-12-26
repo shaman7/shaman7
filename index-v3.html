@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>shaman7 — проекты · мобильный предпросмотр v3</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Проекты shaman7: прошивки ESP32/ESP8266, умный дом, MQTT, ретро-радио, настольные часы, дашборды и инструменты разработки." />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-soft: #010409;
+      --panel: #161b22;
+      --panel-2: #1c2129;
+      --border: #30363d;
+      --border-soft: #21262d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #58a6ff;
+      --green: #39d353;
+      --orange: #f0883e;
+      --purple: #bc8cff;
+      --radius: 18px;
+      --maxw: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(900px 420px at 12% -5%, rgba(88, 166, 255, 0.18), transparent 65%),
+        radial-gradient(760px 420px at 95% 8%, rgba(57, 211, 83, 0.12), transparent 60%),
+        radial-gradient(700px 500px at 50% 105%, rgba(188, 140, 255, 0.10), transparent 65%),
+        var(--bg);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(139, 148, 158, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 148, 158, 0.055) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 25%, #000 0%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 25%, #000 0%, transparent 78%);
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    img { max-width: 100%; display: block; }
+
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    .wrap {
+      width: min(100% - 40px, var(--maxw));
+      margin: 0 auto;
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(13, 17, 23, 0.78);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .site-header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 64px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .logo:hover { text-decoration: none; }
+
+    .logo .prompt { color: var(--green); }
+
+    .logo .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 18px;
+      background: var(--green);
+      margin-left: 2px;
+      animation: blink 1.15s steps(2, start) infinite;
+    }
+
+    @keyframes blink { to { visibility: hidden; } }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav a:hover { color: var(--text); }
+
+    .nav .nav-github {
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      background: rgba(22, 27, 34, 0.7);
+    }
+
+    .nav .nav-github:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 48px;
+      align-items: center;
+      padding: 84px 0 64px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: rgba(88, 166, 255, 0.09);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      border-radius: 999px;
+      padding: 7px 14px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(57, 211, 83, 0.9);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.2rem, 5vw, 3.7rem);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+
+    .hero h1 .grad {
+      background: linear-gradient(92deg, var(--blue) 0%, var(--green) 60%, #7ee787 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.lead {
+      margin: 0 0 30px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 650;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { text-decoration: none; transform: translateY(-2px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #1f6feb, #238636);
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(31, 111, 235, 0.28);
+    }
+
+    .btn-primary:hover { box-shadow: 0 12px 34px rgba(35, 134, 54, 0.36); }
+
+    .btn-ghost {
+      background: rgba(22, 27, 34, 0.75);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 580px;
+    }
+
+    .stat {
+      background: rgba(22, 27, 34, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 13px 12px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 1.38rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .stat:last-child b {
+      font-size: 1rem;
+      line-height: 1.35;
+      padding-top: 3px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-art {
+      position: relative;
+    }
+
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      inset: 8% 4%;
+      background: radial-gradient(closest-side, rgba(88, 166, 255, 0.35), transparent 72%);
+      filter: blur(34px);
+      z-index: -1;
+    }
+
+    .hero-art .frame {
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transform: perspective(1200px) rotateY(-3deg) rotateX(1deg);
+    }
+
+    .hero-art img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .hero-art .caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(13, 17, 23, 0.8);
+    }
+
+    .hero-art .caption .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--green);
+    }
+
+    .hero-art .caption .live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(57, 211, 83, 0.9);
+    }
+
+    /* ---------- Sections ---------- */
+    section {
+      padding: 54px 0;
+      scroll-margin-top: 74px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .section-head .kicker {
+      color: var(--green);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .section-head p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 640px;
+      font-size: 0.96rem;
+    }
+
+    .count-pill {
+      flex: 0 0 auto;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(22, 27, 34, 0.65);
+      white-space: nowrap;
+    }
+
+    /* ---------- Public cards ---------- */
+    .public-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .project {
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(22, 27, 34, 0.96), rgba(13, 17, 23, 0.96));
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      height: 100%;
+    }
+
+    .project:hover {
+      transform: translateY(-4px);
+      border-color: rgba(88, 166, 255, 0.45);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .project .thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .project .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .project:hover .thumb img { transform: scale(1.045); }
+
+    .project .thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 55%, rgba(13, 17, 23, 0.55) 100%);
+      pointer-events: none;
+    }
+
+    .project .thumb .badges {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .badge.public { border-color: rgba(57, 211, 83, 0.5); color: #7ee787; }
+    .badge.public::before { content: "●"; font-size: 0.6rem; }
+    .badge.private { border-color: rgba(188, 140, 255, 0.42); color: #d2a8ff; }
+    .badge.private::before { content: "◆"; font-size: 0.6rem; }
+
+    .project .body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      flex: 1;
+    }
+
+    .project h3 {
+      margin: 0;
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .project .tagline {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .features {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+      font-size: 0.88rem;
+      color: #c9d1d9;
+    }
+
+    .features li {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .features li::before {
+      content: "▹";
+      color: var(--green);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--blue);
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px solid rgba(88, 166, 255, 0.22);
+      border-radius: 7px;
+      padding: 4px 8px;
+    }
+
+    .project .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .project .actions .btn {
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      border-radius: 10px;
+    }
+
+    /* ---------- Private cards ---------- */
+    .privacy-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 17px;
+      margin-bottom: 24px;
+      border-radius: 14px;
+      border: 1px solid rgba(188, 140, 255, 0.24);
+      background: rgba(188, 140, 255, 0.06);
+      color: #c9b6e8;
+      font-size: 0.88rem;
+    }
+
+    .privacy-note .ico {
+      flex: 0 0 auto;
+      font-size: 1.05rem;
+      line-height: 1.4;
+    }
+
+    .private-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .private-grid .project h3 { font-size: 1.12rem; }
+
+    .private-grid .project .body { padding: 18px; gap: 11px; }
+
+    .private-grid .project .thumb { aspect-ratio: 16 / 10; }
+
+    .private-grid .project .tagline { font-size: 0.87rem; }
+
+    .private-grid .project:hover { border-color: rgba(188, 140, 255, 0.45); }
+
+    /* ---------- Stack ---------- */
+    .stack-panel {
+      background: linear-gradient(180deg, rgba(22, 27, 34, 0.9), rgba(13, 17, 23, 0.9));
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 34px;
+    }
+
+    .stack-group h3 {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 0.83rem;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(13, 17, 23, 0.65);
+      color: #c9d1d9;
+    }
+
+    .chip.hw { border-color: rgba(240, 136, 62, 0.35); color: #ffa657; }
+    .chip.soft { border-color: rgba(88, 166, 255, 0.3); color: #79c0ff; }
+    .chip.auto { border-color: rgba(57, 211, 83, 0.3); color: #7ee787; }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      margin-top: 30px;
+      border-top: 1px solid var(--border-soft);
+      padding: 30px 0 44px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .site-footer .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .site-footer a { color: #c9d1d9; }
+
+    /* ---------- Reveal animation ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .logo .cursor, .eyebrow .dot { animation: none; }
+      .project, .btn, .project .thumb img { transition: none; }
+    }
+
+    /* ---------- Responsive layout ---------- */
+    @media (max-width: 1000px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        padding-top: 54px;
+      }
+      .hero-art .frame { transform: none; }
+      .private-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 30px, var(--maxw)); }
+
+      .site-header .wrap {
+        min-height: 0;
+        padding-top: 9px;
+        padding-bottom: 9px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 12px;
+      }
+      .logo { font-size: 1rem; }
+      .nav {
+        order: 2;
+        flex: 1 0 100%;
+        min-width: 0;
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        padding: 2px 0 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav a:not(.nav-github) {
+        display: inline-flex;
+        flex: 0 0 auto;
+        padding: 6px 11px;
+        border: 1px solid var(--border-soft);
+        border-radius: 999px;
+        background: rgba(22, 27, 34, .55);
+        font-size: .82rem;
+      }
+      .nav .nav-github {
+        flex: 0 0 auto;
+        padding: 6px 12px;
+        font-size: .82rem;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        padding: 34px 0 30px;
+      }
+      .hero h1 {
+        font-size: clamp(2.05rem, 9vw, 3rem);
+        line-height: 1.06;
+      }
+      .eyebrow {
+        margin-bottom: 15px;
+        padding: 6px 10px;
+        font-size: .7rem;
+        letter-spacing: .07em;
+      }
+      .hero p.lead {
+        margin-bottom: 22px;
+        font-size: .98rem;
+        line-height: 1.55;
+      }
+      .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 9px;
+        margin-bottom: 22px;
+      }
+      .hero-actions .btn {
+        width: 100%;
+        min-height: 46px;
+      }
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-width: none;
+      }
+      .stat { min-width: 0; padding: 11px 12px; }
+      .stat b { font-size: 1.28rem; }
+      .stat:last-child b { font-size: .95rem; overflow-wrap: anywhere; }
+
+      .hero-art .frame { border-radius: 16px; }
+      .hero-art img {
+        aspect-ratio: 16 / 9;
+        max-height: 210px;
+        object-fit: cover;
+      }
+      .hero-art .caption {
+        padding: 9px 11px;
+        font-size: .7rem;
+        flex-wrap: wrap;
+      }
+
+      section { padding: 34px 0; scroll-margin-top: 112px; }
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+        margin-bottom: 18px;
+      }
+      .section-head h2 { font-size: 1.58rem; }
+      .section-head p { font-size: .92rem; }
+      .count-pill { align-self: flex-start; }
+
+      .public-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+      .private-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .project { min-width: 0; border-radius: 15px; }
+      .project .thumb { aspect-ratio: 16 / 9; }
+      .private-grid .project .thumb { aspect-ratio: 16 / 10; }
+      .project .thumb .badges { left: 9px; top: 9px; gap: 5px; }
+      .badge { font-size: .66rem; padding: 4px 7px; }
+      .project .body, .private-grid .project .body {
+        min-width: 0;
+        padding: 15px;
+        gap: 10px;
+      }
+      .project h3, .private-grid .project h3 { font-size: 1.08rem; }
+      .project .tagline, .private-grid .project .tagline {
+        font-size: .88rem;
+        line-height: 1.5;
+      }
+      .features { font-size: .84rem; }
+      .tags { gap: 6px; }
+      .tag { font-size: .68rem; padding: 4px 7px; }
+      .project .actions .btn { width: 100%; min-height: 42px; }
+
+      .privacy-note { padding: 12px 13px; font-size: .84rem; }
+      .stack-panel {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 17px;
+        gap: 18px;
+      }
+      .chips { gap: 6px; }
+      .chip { font-size: .77rem; padding: 5px 9px; }
+      .site-footer { padding: 22px 0 30px; font-size: .8rem; }
+      .site-footer .wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .private-grid { grid-template-columns: minmax(0, 1fr); }
+      .private-grid .project .thumb { aspect-ratio: 16 / 9; }
+      .project .body, .private-grid .project .body { padding: 16px; }
+      .project h3, .private-grid .project h3 { font-size: 1.12rem; }
+      .features { font-size: .87rem; }
+    }
+
+    @media (max-width: 360px) {
+      .wrap { width: calc(100% - 22px); }
+      .logo { font-size: .92rem; }
+      .hero h1 { font-size: 1.95rem; }
+      .hero-art .caption { align-items: flex-start; flex-direction: column; }
+      .section-head h2 { font-size: 1.42rem; }
+      .stat span { font-size: .7rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="shaman7 — наверх">
+        <span class="prompt">~/$</span> shaman7<span class="cursor" aria-hidden="true"></span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#public">Публичные</a>
+        <a href="#private">Приватные</a>
+        <a href="#stack">Стек</a>
+        <a class="nav-github" href="https://github.com/shaman7" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= HERO ================= -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span> Embedded · Smart Home · Automation</div>
+        <h1 id="hero-title">Проекты <span class="grad">shaman7</span></h1>
+        <p class="lead">
+          Прошивки для ESP32 и ESP8266, интеграции для умного дома, MQTT-телеметрия,
+          веб-дашборды, ретро-радио и инструменты автоматизации. Железо, брокер и интерфейс работают как единая система.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#public">Смотреть проекты ↓</a>
+          <a class="btn btn-ghost" href="https://github.com/shaman7" target="_blank" rel="noopener">Профиль на GitHub ↗</a>
+        </div>
+        <div class="stats" role="list">
+          <div class="stat" role="listitem"><b>17</b><span>проектов</span></div>
+          <div class="stat" role="listitem"><b>2</b><span>публичных</span></div>
+          <div class="stat" role="listitem"><b>15</b><span>приватных</span></div>
+          <div class="stat" role="listitem"><b>ESP32 · Python · JS</b><span>основной стек</span></div>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="frame">
+          <img src="assets/hero.svg" alt="Иллюстрация: ESP32, умный дом, MQTT и дашборды" width="1280" height="800" />
+          <div class="caption">
+            <span class="live mono">system online</span>
+            <span class="mono">sensors → mqtt → dashboard</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PUBLIC ================= -->
+    <section id="public" class="wrap" aria-labelledby="public-title">
+      <div class="section-head reveal">
+        <div>
+          <div class="kicker">// public repositories</div>
+          <h2 id="public-title">Публичные проекты</h2>
+          <p>Открытый исходный код — можно изучить, установить и предложить улучшения.</p>
+        </div>
+        <span class="count-pill">2 проекта</span>
+      </div>
+
+      <div class="public-grid">
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/bms.svg" alt="LiFePO4 MQTT Dashboard — тёмный интерфейс мониторинга батареи" loading="lazy" width="800" height="450" />
+            <div class="badges">
+              <span class="badge public">public</span>
+              <span class="badge mono">v12.36.6 C3</span>
+            </div>
+          </div>
+          <div class="body">
+            <h3>BMS — LiFePO4 MQTT Dashboard</h3>
+            <p class="tagline">
+              Веб-интерфейс (PWA) для мониторинга LiFePO4 BMS через MQTT: напряжение, ток, заряд,
+              балансировка банок, графики, настройки и OTA-обновление прошивки.
+            </p>
+            <ul class="features">
+              <li>Напряжение, ток, SOC и состояние банок в реальном времени</li>
+              <li>Графики и история показателей</li>
+              <li>Установка как приложение (PWA) с офлайн-оболочкой</li>
+              <li>OTA-обновление прошивки прямо из панели</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">JavaScript</span>
+              <span class="tag">PWA</span>
+              <span class="tag">MQTT</span>
+              <span class="tag">ESP32-C3</span>
+              <span class="tag">Service Worker</span>
+            </div>
+            <div class="actions">
+              <a class="btn btn-primary" href="https://github.com/shaman7/BMS" target="_blank" rel="noopener">Открыть на GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/pao.svg" alt="PAO-REPORTS — анализатор архивов и отчёты" loading="lazy" width="800" height="450" />
+            <div class="badges">
+              <span class="badge public">public</span>
+              <span class="badge mono">v1.2.0-dev</span>
+            </div>
+          </div>
+          <div class="body">
+            <h3>PAO-REPORTS</h3>
+            <p class="tagline">
+              Локальный анализатор архивов проектов: рекурсивно сканирует папки и архивы,
+              определяет проекты и версии, ищет дубликаты по SHA-256 и формирует отчёты.
+            </p>
+            <ul class="features">
+              <li>Сканирование папок и архивов проектов</li>
+              <li>Определение проектов и версий</li>
+              <li>Поиск дубликатов по SHA-256</li>
+              <li>Отчёты JSON / CSV / HTML и веб-интерфейс на FastAPI</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Python 3.11+</span>
+              <span class="tag">FastAPI</span>
+              <span class="tag">SHA-256</span>
+              <span class="tag">JSON / CSV / HTML</span>
+              <span class="tag">pytest</span>
+            </div>
+            <div class="actions">
+              <a class="btn btn-primary" href="https://github.com/shaman7/PAO-REPORTS" target="_blank" rel="noopener">Открыть на GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= PRIVATE ================= -->
+    <section id="private" class="wrap" aria-labelledby="private-title">
+      <div class="section-head reveal">
+        <div>
+          <div class="kicker">// private repositories</div>
+          <h2 id="private-title">Приватные проекты</h2>
+          <p>Рабочие проекты по прошивкам, умному дому и инструментам разработки. Исходники не опубликованы — здесь только краткий обзор.</p>
+        </div>
+        <span class="count-pill">15 проектов</span>
+      </div>
+
+      <div class="privacy-note reveal">
+        <span class="ico" aria-hidden="true">◆</span>
+        <span>Ссылки на приватные репозитории не публикуются. Здесь только обзорные описания и иллюстрации — без внутренних деталей.</span>
+      </div>
+
+      <div class="private-grid">
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/auna.svg" alt="Иллюстрация: AUNA ONE — винтажное ретро-радио с латунной шкалой и VU-метрами" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span><span class="badge mono">v2.9.3</span></div>
+          </div>
+          <div class="body">
+            <h3>AUNA ONE — Pro Retro Radio</h3>
+            <p class="tagline">
+              Винтажное веб-радио целиком в одном HTML-файле: онлайн-станции и поиск по каталогу
+              Radio-Browser, 10-полосный эквалайзер, «ламповая» обработка, стрелочные VU-метры,
+              таймер сна и связь с ESP32 по WebSocket.
+            </p>
+            <div class="tags">
+              <span class="tag">HTML5</span><span class="tag">JavaScript</span><span class="tag">Web Audio API</span><span class="tag">WebSocket</span><span class="tag">Single-file</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/smartclock.svg" alt="Иллюстрация: SmartClock-OSS — настольные часы с экраном 240×240 и страницей настроек на телефоне" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span><span class="badge mono">v1.4.0</span></div>
+          </div>
+          <div class="body">
+            <h3>SmartClock-OSS — прошивка для часов SD Pro</h3>
+            <p class="tagline">
+              Альтернативная прошивка для настольных часов Smart Weather Clock SD Pro на ESP8266:
+              семь циферблатов, погода и прогноз без API-ключа, свои фото, веб-страница настроек
+              на русском и обновление через штатную страницу часов.
+            </p>
+            <div class="tags">
+              <span class="tag">ESP8266</span><span class="tag">C++ / Arduino</span><span class="tag">PlatformIO</span><span class="tag">TFT 240×240</span><span class="tag">OTA</span><span class="tag">Home Assistant</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/tuya.svg" alt="Иллюстрация: мост Tuya → MQTT на ESP32-C3" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span></div>
+          </div>
+          <div class="body">
+            <h3>Мост Tuya → MQTT</h3>
+            <p class="tagline">
+              Автономный мост на ESP32-C3: переносит устройства Tuya Cloud в MQTT для Home Assistant.
+              Веб-панель, QR-вход, хранение настроек в NVS и OTA-обновления.
+            </p>
+            <div class="tags">
+              <span class="tag">ESP32-C3</span><span class="tag">MQTT</span><span class="tag">Home Assistant</span><span class="tag">OTA</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/geekmagic.svg" alt="Иллюстрация: мини-дисплей на ESP8266" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span></div>
+          </div>
+          <div class="body">
+            <h3>Мини-дисплей на ESP8266</h3>
+            <p class="tagline">
+              Прошивка для компактного дисплея 240×240 (ST7789): подключение к Wi-Fi,
+              вывод показателей и OTA-обновление по воздуху.
+            </p>
+            <div class="tags">
+              <span class="tag">ESP8266</span><span class="tag">TFT_eSPI</span><span class="tag">PlatformIO</span><span class="tag">OTA</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/ble.svg" alt="Иллюстрация: BLE-детектор присутствия" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span></div>
+          </div>
+          <div class="body">
+            <h3>BLE-детектор присутствия</h3>
+            <p class="tagline">
+              Детектор носимых устройств на ESP32-C3: сканирует BLE-метки, публикует присутствие
+              в MQTT, отдаёт данные через HTTP API и веб-интерфейс.
+            </p>
+            <div class="tags">
+              <span class="tag">ESP32-C3</span><span class="tag">BLE</span><span class="tag">MQTT</span><span class="tag">NimBLE</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/ferroli.svg" alt="Иллюстрация: дашборд отопления на планшете" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span></div>
+          </div>
+          <div class="body">
+            <h3>Дашборд отопления</h3>
+            <p class="tagline">
+              Одностраничное PWA для контроля отопительного котла: телеметрия по MQTT,
+              графики температуры, комнаты, погода и газовая статистика.
+            </p>
+            <div class="tags">
+              <span class="tag">PWA</span><span class="tag">MQTT</span><span class="tag">JavaScript</span><span class="tag">Service Worker</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/builder.svg" alt="Иллюстрация: конструктор модульных проектов" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span></div>
+          </div>
+          <div class="body">
+            <h3>Конструктор проектов</h3>
+            <p class="tagline">
+              Python-инструмент для аудита архивов, каталога переиспользуемых модулей
+              и генерации прошивок и веб-приложений из проверенных компонентов.
+            </p>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">CLI</span><span class="tag">модули</span><span class="tag">аудит</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/euf.svg" alt="Иллюстрация: защищённое хранилище релизов" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span></div>
+          </div>
+          <div class="body">
+            <h3>Хранилище релизов</h3>
+            <p class="tagline">
+              Каталог релизных архивов с контрольными суммами SHA-256, историей версий,
+              строгим учётом статусов проверок и правилами целостности.
+            </p>
+            <div class="tags">
+              <span class="tag">SHA-256</span><span class="tag">релизы</span><span class="tag">документация</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/kontur.svg" alt="Иллюстрация: веб-приложение на Next.js и PostgreSQL" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span></div>
+          </div>
+          <div class="body">
+            <h3>Веб-приложение на Next.js</h3>
+            <p class="tagline">
+              Внутренний веб-интерфейс с API и базой данных: Next.js App Router,
+              Drizzle ORM, PostgreSQL и интеграция с Telegram.
+            </p>
+            <div class="tags">
+              <span class="tag">Next.js</span><span class="tag">TypeScript</span><span class="tag">PostgreSQL</span><span class="tag">Drizzle</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/bms-cyd.svg" alt="ESP32 CYD 320×240 с мониторингом LiFePO4 BMS и ячеек батареи" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span><span class="badge mono">v6.03</span></div>
+          </div>
+          <div class="body">
+            <h3>BMS-CYD</h3>
+            <p class="tagline">
+              Автономный мониторинг LiFePO4 BMS на цветном дисплее ESP32 CYD 320×240 через BLE — без зависимости от Wi-Fi и MQTT.
+            </p>
+            <div class="tags">
+              <span class="tag">ESP32</span><span class="tag">CYD 320×240</span><span class="tag">PlatformIO</span><span class="tag">BMS</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb">
+            <img src="assets/eradio-cyd.svg" alt="Интернет-радио на ESP32 CYD с экраном станции и частотной шкалой" loading="lazy" width="640" height="400" />
+            <div class="badges"><span class="badge private">private</span><span class="badge mono">архив v2.5.3</span></div>
+          </div>
+          <div class="body">
+            <h3>eRadio-CYD</h3>
+            <p class="tagline">
+              Отдельная версия радио-проекта для ESP32 CYD. Архив v2.5.3 сохранён
+              как самостоятельная исходная версия, без замены более новой линии AUNA ONE.
+            </p>
+            <div class="tags">
+              <span class="tag">ESP32</span><span class="tag">CYD</span><span class="tag">PlatformIO</span><span class="tag">eRadio</span>
+            </div>
+          </div>
+        </article>
+      
+        <article class="project reveal">
+          <div class="thumb"><img src="assets/euf-core.svg" alt="Модульная архитектура EUF Core с оркестрацией агентов и контролем релизов" loading="lazy" width="640" height="400" /></div>
+          <div class="body">
+            <h3>EUF Core</h3>
+            <p class="tagline">Модульная платформа инженерной работы: агентная оркестрация, планирование, выполнение задач, контроль качества, безопасность и управление релизами.</p>
+            <ul class="features"><li>Проектная и агентная оркестрация</li><li>История версий, архивы и контроль целостности</li><li>Статусы проверок без подмены NOT_RUN на PASS</li></ul>
+            <div class="tags"><span class="tag">Python</span><span class="tag">AI Agents</span><span class="tag">Project Management</span><span class="tag">Release Integrity</span></div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb"><img src="assets/skipper.svg" alt="RC-прикормочный катер с GPS-маршрутом, компасом и сигналом пульта" loading="lazy" width="640" height="400" /></div>
+          <div class="body">
+            <h3>SKIPPER</h3>
+            <p class="tagline">Система ручного управления RC-катером на ESP32-C3 с FlySky iBUS, веб-панелью, GPS, компасом и навигационными расчётами.</p>
+            <ul class="features"><li>Приоритет аппаратного пульта и Failsafe</li><li>GPS Trust, QMC5883P и маршрутные точки</li><li>OTA и веб-настройка оборудования</li></ul>
+            <div class="tags"><span class="tag">ESP32-C3</span><span class="tag">PlatformIO</span><span class="tag">FlySky iBUS</span><span class="tag">GPS</span></div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb"><img src="assets/dehydrator.svg" alt="Сенсорная сушилка с потоками тёплого воздуха, температурой и WebSocket" loading="lazy" width="640" height="400" /></div>
+          <div class="body">
+            <h3>Сушилка</h3>
+            <p class="tagline">Модуль дистанционного управления сенсорной сушилкой на ESP32-C3 Mini с эмуляцией касаний, WebSocket, UART и готовыми пресетами.</p>
+            <ul class="features"><li>Управление командами и временными профилями</li><li>Веб-интерфейс и связь с контроллером</li><li>Отдельно обозначены ограничения обратной связи и безопасности</li></ul>
+            <div class="tags"><span class="tag">ESP32-C3</span><span class="tag">PlatformIO</span><span class="tag">WebSocket</span><span class="tag">UART</span></div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="thumb"><img src="assets/smart-mirror.svg" alt="Умное зеркало с двухканальной COLD/WARM подсветкой и графиком яркости" loading="lazy" width="640" height="400" /></div>
+          <div class="body">
+            <h3>Smart Mirror</h3>
+            <p class="tagline">Умное зеркало на ESP32-C3 с двухканальной подсветкой COLD/WARM, пресетами, PIR-автоматикой, сенсорным управлением и веб-панелью.</p>
+            <ul class="features"><li>MQTT и Home Assistant Discovery</li><li>OTA, настройки GPIO и диагностика</li><li>Управление яркостью и балансом каналов</li></ul>
+            <div class="tags"><span class="tag">ESP32-C3</span><span class="tag">MQTT</span><span class="tag">Home Assistant</span><span class="tag">PWA</span></div>
+          </div>
+        </article>
+</div>
+    </section>
+
+    <!-- ================= STACK ================= -->
+    <section id="stack" class="wrap" aria-labelledby="stack-title">
+      <div class="section-head reveal">
+        <div>
+          <div class="kicker">// tech stack</div>
+          <h2 id="stack-title">Стек и инструменты</h2>
+          <p>То, на чём собраны проекты — от микроконтроллеров до веб-интерфейсов и автоматизации.</p>
+        </div>
+      </div>
+      <div class="stack-panel reveal">
+        <div class="stack-group">
+          <h3>Железо и прошивки</h3>
+          <div class="chips">
+            <span class="chip hw">ESP32</span>
+            <span class="chip hw">ESP32-C3</span>
+            <span class="chip hw">ESP8266</span>
+            <span class="chip hw">C++ / Arduino</span>
+            <span class="chip hw">PlatformIO</span>
+            <span class="chip hw">TFT_eSPI / ST7789</span>
+            <span class="chip hw">OTA</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>Умный дом и телеметрия</h3>
+          <div class="chips">
+            <span class="chip auto">MQTT</span>
+            <span class="chip auto">Home Assistant</span>
+            <span class="chip auto">BLE / NimBLE</span>
+            <span class="chip auto">Tuya Cloud</span>
+            <span class="chip auto">PWA / Service Worker</span>
+            <span class="chip auto">WebSocket</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>Веб и бэкенд</h3>
+          <div class="chips">
+            <span class="chip soft">JavaScript</span>
+            <span class="chip soft">TypeScript</span>
+            <span class="chip soft">Next.js</span>
+            <span class="chip soft">Python</span>
+            <span class="chip soft">FastAPI</span>
+            <span class="chip soft">PostgreSQL</span>
+            <span class="chip soft">Drizzle ORM</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>Инструменты и автоматизация</h3>
+          <div class="chips">
+            <span class="chip">Git</span>
+            <span class="chip">GitHub Actions</span>
+            <span class="chip">pytest / unittest</span>
+            <span class="chip">SHA-256</span>
+            <span class="chip">SemVer</span>
+            <span class="chip">AI-агенты и навыки</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year">2026</span> shaman7 · прошивки, умный дом, автоматизация</span>
+      <span><a href="https://github.com/shaman7" target="_blank" rel="noopener">github.com/shaman7 ↗</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      var items = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('visible'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      items.forEach(function (el, i) {
+        el.style.transitionDelay = Math.min(i % 3, 2) * 70 + 'ms';
+        io.observe(el);
+      });
+    })();
+  </script>
+</body>
+</html>
