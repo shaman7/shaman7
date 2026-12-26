@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проект 17 — Smart Mirror · DEMO</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.settings-stack{
+  gap:8px;
+}
+
+.setting{
+  margin:0;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.setting>summary{
+  min-height:54px;
+  padding:9px 14px;
+  gap:11px;
+  display:flex;
+  align-items:center;
+  cursor:pointer;
+}
+
+.setting>summary::-webkit-details-marker{
+  display:none;
+}
+
+.setting>summary .setting-icon{
+  width:34px;
+  height:34px;
+  min-width:34px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+}
+
+.setting>summary .setting-icon svg{
+  width:19px;
+  height:19px;
+  display:block;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.setting>summary>span:nth-child(2){
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  line-height:1.15;
+}
+
+.setting>summary b{
+  font-size:14px;
+}
+
+.setting>summary small{
+  margin-top:3px;
+  font-size:11px;
+  opacity:.6;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.setting>summary em{
+  margin-left:auto;
+  font-style:normal;
+  font-size:21px;
+  line-height:1;
+  transition:transform .2s ease;
+}
+
+.setting[open]>summary em{
+  transform:rotate(90deg);
+}
+
+.setting-content{
+  padding:12px 14px;
+}
+
+#pirPresetControl{
+  margin-top:12px;
+}
+
+#pirPresetSelect{
+  box-sizing:border-box;
+  width:100%;
+  margin-top:6px;
+  padding:10px;
+  border-radius:10px;
+  background:inherit;
+  color:inherit;
+}
+
+.pir-test-buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+  margin-top:10px;
+}
+
+.setting-icon svg{
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+<aside class="sidebar">
+
+<div class="brand">
+<span class="brand-mark">SM</span>
+<div>
+<b>Smart Mirror</b>
+<small>CONTROL CENTER</small>
+</div>
+</div>
+
+<nav class="nav">
+
+<button
+class="nav-item active"
+data-view="control">
+<span>+</span> Управление
+</button>
+
+<button
+class="nav-item"
+data-view="settings">
+<span>≡</span> Настройки
+</button>
+
+</nav>
+
+<div class="sidebar-footer">
+<div class="connection-dot"></div>
+<span id="connectionText">Подключение...</span>
+</div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+<div class="top-meta"></div>
+</header>
+
+<div class="status" id="statusBar">Загрузка...</div>
+
+
+<!-- ================= УПРАВЛЕНИЕ ================= -->
+
+<section class="view active" id="view-control">
+
+<div class="hero-grid">
+
+<section class="panel light-panel">
+
+<div class="panel-head"></div>
+
+<div class="light-reading">
+<strong id="bv">0%</strong>
+<span>общая яркость</span>
+</div>
+
+<div class="label">
+<span>Яркость</span>
+<b id="brightnessValue">0%</b>
+</div>
+
+<input
+class="slider"
+type="range"
+min="0"
+max="100"
+id="brightness">
+
+<div class="label">
+<span>Баланс света</span>
+<b id="balv">50%</b>
+</div>
+
+<input
+class="slider"
+type="range"
+min="0"
+max="100"
+id="balance">
+
+<div class="channel-row">
+
+<div>
+
+<div class="label">
+<span>Холодный</span>
+<b id="cv">0</b>
+</div>
+
+<input
+class="slider cold-slider"
+type="range"
+min="0"
+max="32"
+id="cold">
+
+</div>
+
+<div>
+
+<div class="label">
+<span>Тёплый</span>
+<b id="wv">0</b>
+</div>
+
+<input
+class="slider warm-slider"
+type="range"
+min="0"
+max="32"
+id="warm">
+
+</div>
+
+</div>
+
+</section>
+
+
+<section class="panel quick-panel">
+
+<div class="panel-head">
+
+<div>
+<p class="eyebrow">БЫСТРЫЕ СЦЕНЫ</p>
+</div>
+
+</div>
+
+<div class="preset-grid">
+
+<button
+class="preset cold">
+<i></i>
+Холодный
+<small>яркий фокус</small>
+</button>
+
+<button
+class="preset warm">
+<i></i>
+Тёплый
+<small>мягкий свет</small>
+</button>
+
+<button
+class="preset both">
+<i></i>
+Полный
+<small>оба канала</small>
+</button>
+
+<button
+class="preset balanced">
+<i></i>
+Баланс
+<small>50 / 50</small>
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+</section>
+
+
+<!-- ================= НАСТРОЙКИ ================= -->
+
+<section class="view" id="view-settings">
+
+<div class="section-intro"></div>
+
+<div class="settings-stack">
+
+
+<!-- ================= WIFI ================= -->
+
+<details class="panel setting">
+
+<summary>
+
+<span class="setting-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M2.5 8.8a16 16 0 0 1 19 0"/>
+<path d="M5.7 12.2a11 11 0 0 1 12.6 0"/>
+<path d="M9 15.6a6 6 0 0 1 6 0"/>
+<path d="M12 19h.01"/>
+</svg>
+</span>
+
+<span>
+<b>Wi-Fi сеть</b>
+<small>Подключение зеркала к сети</small>
+</span>
+
+<em>›</em>
+
+</summary>
+
+<div class="setting-content">
+
+<div class="grid">
+
+<label>
+SSID
+<input
+id="ssid"
+type="text"
+autocomplete="off">
+</label>
+
+<label>
+Пароль
+<input
+id="pass"
+type="password"
+autocomplete="new-password">
+</label>
+
+</div>
+
+<div class="button-row">
+
+<button
+class="primary">
+Сохранить Wi-Fi
+</button>
+
+<button
+class="danger">
+Сбросить сеть
+</button>
+
+</div>
+
+<p class="hint">
+Если сеть недоступна, ESP32 поднимет SETUP AP
+по адресу 192.168.4.1.
+</p>
+
+</div>
+
+</details>
+
+
+<!-- ================= MQTT ================= -->
+<details class="panel setting">
+<summary>
+<span class="setting-icon">☁</span>
+<span><b>MQTT</b><small>Home Assistant, Node-RED и другие MQTT-клиенты</small></span>
+<em>›</em>
+</summary>
+<div class="setting-content">
+<label class="mqtt-enable" style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+<input id="mqttEnabled" type="checkbox" style="width:auto">
+Включить MQTT
+</label>
+<div class="grid">
+<label>Адрес брокера
+<input id="mqttHost" type="text" placeholder="192.168.0.53" autocomplete="off">
+</label>
+<label>Порт
+<input id="mqttPort" type="number" min="1" max="65535" value="1883">
+</label>
+<label>Логин (если нужен)
+<input id="mqttUser" type="text" value="" autocomplete="off">
+</label>
+<label>Пароль (пусто — оставить прежний)
+<input id="mqttPass" type="password" placeholder="В DEMO отключено" autocomplete="new-password">
+</label>
+<label style="grid-column:1/-1">Базовый топик
+<input id="mqttBase" type="text" value="shaman/miror" maxlength="64">
+</label>
+</div>
+<p class="hint">Состояние: <code>shaman/miror/state</code>, доступность: <code>shaman/miror/availability</code>, команды: <code>shaman/miror/cmd</code>. Базовый топик можно изменить ниже.</p>
+<div class="button-row">
+<button class="primary" type="button">Сохранить MQTT</button>
+<button type="button">Обновить статус</button>
+</div>
+<p class="hint" id="mqttStatus">Статус MQTT: проверка…</p>
+</div>
+</details>
+
+<!-- ================= PIR ================= -->
+
+<details class="panel setting">
+
+<summary>
+
+<span class="setting-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="12" cy="8" r="3"/>
+<path d="M6.5 21a5.5 5.5 0 0 1 11 0"/>
+<path d="M4 11a8.5 8.5 0 0 1 2-1.8"/>
+<path d="M20 11a8.5 8.5 0 0 0-2-1.8"/>
+</svg>
+</span>
+
+<span>
+<b>PIR</b>
+<small>Датчик движения и автоматическое освещение</small>
+</span>
+
+<em>›</em>
+
+</summary>
+
+<div class="setting-content">
+
+<div class="button-row">
+
+<span
+class="live-badge"
+id="pirBadge">
+● CLEAR
+</span>
+
+</div>
+
+
+<div class="pir-test-buttons">
+
+<button
+id="pirTestAuto"
+type="button">
+AUTO
+</button>
+
+<button
+id="pirTestMotion"
+type="button">
+MOTION
+</button>
+
+<button
+id="pirTestClear"
+type="button">
+CLEAR
+</button>
+
+</div>
+
+
+<div id="pirPresetControl">
+
+<div class="label">
+
+<span>Пресет PIR</span>
+
+<b id="pirPresetValue">—</b>
+
+</div>
+
+<select id="pirPresetSelect"></select>
+
+</div>
+
+
+<div
+class="grid"
+style="margin-top:14px">
+
+<label>
+Активно с
+<input
+id="pirWindowStart"
+type="time">
+</label>
+
+<label>
+Активно до
+<input
+id="pirWindowEnd"
+type="time">
+</label>
+
+</div>
+
+
+<div
+class="label"
+style="margin-top:14px">
+
+<span>Время горения после движения</span>
+
+<b>секунд</b>
+
+</div>
+
+<input
+id="pirDelay"
+type="number"
+min="5"
+max="3600">
+
+
+<button
+class="primary full">
+Сохранить
+</button>
+
+</div>
+
+</details>
+
+
+<!-- ================= ВРЕМЯ ================= -->
+
+<details class="panel setting">
+
+<summary>
+
+<span class="setting-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="12" cy="12" r="8.5"/>
+<path d="M12 7v5l3.5 2"/>
+</svg>
+</span>
+
+<span>
+<b>Время и дата</b>
+<small>Часовой пояс для NTP и расписания PIR</small>
+</span>
+
+<em>›</em>
+
+</summary>
+
+<div class="setting-content">
+
+<div class="grid">
+
+<label>
+Часовой пояс
+<input
+id="timezone"
+type="number"
+min="-12"
+max="14">
+</label>
+
+</div>
+
+<button
+class="primary full">
+Сохранить
+</button>
+
+</div>
+
+</details>
+
+
+<!-- ================= GPIO ================= -->
+
+<details class="panel setting">
+
+<summary>
+
+<span class="setting-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<rect x="7" y="7" width="10" height="10" rx="1.5"/>
+<path d="M9 3v4"/>
+<path d="M12 3v4"/>
+<path d="M15 3v4"/>
+<path d="M9 17v4"/>
+<path d="M12 17v4"/>
+<path d="M15 17v4"/>
+<path d="M3 9h4"/>
+<path d="M3 12h4"/>
+<path d="M3 15h4"/>
+<path d="M17 9h4"/>
+<path d="M17 12h4"/>
+<path d="M17 15h4"/>
+</svg>
+</span>
+
+<span>
+<b>GPIO конфигурация</b>
+<small>Входы датчиков и выходы MOSFET</small>
+</span>
+
+<em>›</em>
+
+</summary>
+
+<div class="setting-content">
+
+<p class="hint">
+Изменения применяются после перезапуска.
+На GPIO3/GPIO4 подавайте не более 3.3 В.
+</p>
+
+<div class="grid">
+
+<label>
+Тёплый вход
+<select id="warmIn"></select>
+</label>
+
+<label>
+Холодный вход
+<select id="coldIn"></select>
+</label>
+
+<label>
+PIR
+<select id="pirPin"></select>
+</label>
+
+<label>
+Холодный MOSFET
+<select id="coldOut"></select>
+</label>
+
+<label>
+Тёплый MOSFET
+<select id="warmOut"></select>
+</label>
+
+</div>
+
+<button
+class="primary full">
+Сохранить и перезапустить
+</button>
+
+</div>
+
+</details>
+
+
+<!-- ================= ОБНОВЛЕНИЕ ================= -->
+
+<details class="panel setting">
+
+<summary>
+
+<span class="setting-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 16V3"/>
+<path d="M7.5 7.5 12 3l4.5 4.5"/>
+<path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+</svg>
+</span>
+
+<span>
+<b>Обновление</b>
+<small>Прошивка ESP32 и файлы интерфейса</small>
+</span>
+
+<em>›</em>
+
+</summary>
+
+<div class="setting-content">
+
+<p class="hint">
+Выберите файл .bin. После загрузки устройство перезапустится.
+</p>
+
+<form
+id="updateForm">
+
+<label>
+Прошивка
+
+<input
+id="firmware"
+type="file"
+accept=".bin,application/octet-stream"
+required>
+
+</label>
+
+<button
+class="primary"
+type="submit">
+Загрузить прошивку
+</button>
+
+</form>
+
+<div
+class="progress"
+id="updateProgress">
+
+<div id="updateProgressBar"></div>
+
+</div>
+
+<p
+class="hint"
+id="updateStatus">
+</p>
+
+
+<form
+id="filesystemForm">
+
+<label>
+Файлы LittleFS
+
+<input
+id="filesystem"
+type="file"
+accept=".bin,application/octet-stream"
+required>
+
+</label>
+
+<button
+class="primary"
+type="submit">
+Загрузить веб-файлы
+</button>
+
+</form>
+
+<div
+class="progress"
+id="filesystemProgress">
+
+<div id="filesystemProgressBar"></div>
+
+</div>
+
+<p
+class="hint"
+id="filesystemStatus">
+</p>
+
+</div>
+
+</details>
+
+
+</div>
+
+</section>
+
+
+<footer>
+
+<span id="footer">Smart Mirror</span>
+<span>ESP32 CONTROL CENTER</span>
+
+</footer>
+
+</main>
+
+</div>
+
+<script src="demo.js?v=1"></script>
+
+</body>
+</html>
