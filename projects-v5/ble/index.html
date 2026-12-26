@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Проект 07 — BLE-детектор Amazfit · DEMO</title>
+<style>
+
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2d;--panel2:#172438;--line:#26364b;--text:#e5edf7;--muted:#91a2b8;--accent:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,sans-serif;padding-bottom:32px}
+header{position:sticky;top:0;z-index:10;background:#0d1727ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px max(16px,calc((100vw - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}header h1{font-size:17px;margin:0;font-weight:650}.ver{font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);padding:3px 8px;border-radius:20px;white-space:nowrap}
+.header-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hdr-badge{font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);padding:3px 8px;border-radius:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hdr-badge strong{color:var(--text);font-weight:600}
+.hdr-icon-btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:13px;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.hdr-icon-btn:hover{background:#24354d}
+main{max-width:1080px;margin:auto;padding:18px 16px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:14px}.grid .card{margin:0;min-width:0}
+.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}.val{font-size:17px;font-weight:650;display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}.dot-ok{background:var(--ok);box-shadow:0 0 8px #22c55e80}.dot-warn{background:var(--warn)}.dot-err{background:var(--err)}.sub{font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+h2{font-size:15px;margin:0 0 12px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h3{font-size:12px;color:#b8c8dc;text-transform:uppercase;letter-spacing:.05em;margin:18px 0 9px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{background:#101b2b;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:6px 10px;font-size:12px;cursor:pointer}.tab.active{background:#1d3b63;color:#bfdbfe;border-color:#3977ba}
+button{background:var(--accent);color:white;border:0;border-radius:8px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer}button:hover{filter:brightness(1.1)}button:disabled{opacity:.5;cursor:not-allowed}.settings-open{white-space:nowrap}.btn-sec{background:#304158}.btn-ok{background:#15803d}.btn-danger{background:#991b1b}.btn-sm{padding:6px 9px;font-size:12px}
+select,input[type=text],input[type=password],input[type=number]{width:100%;min-width:0;background:#0b1524;color:var(--text);border:1px solid #304158;border-radius:8px;padding:10px 11px;font:inherit;outline:none}select:focus,input:focus{border-color:#5799ef;box-shadow:0 0 0 2px #3b82f626}input[type=checkbox]{accent-color:var(--accent)}label{display:flex;flex-direction:column;gap:5px;color:#bdcadd;font-size:12px;min-width:0}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.section-help{margin:0 0 12px;color:var(--muted);font-size:12px}.msg{margin-top:9px;font-size:12px;color:var(--muted);min-height:1em}.msg.dirty{color:var(--warn)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{position:sticky;top:0;background:#152237;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase}tr.matched{background:#163b2b66}tr.hidden-row td{color:var(--muted)}tr:hover{background:#25476a30}code{background:#0b1524;padding:3px 6px;border-radius:5px;font-size:11px}.badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:20px;font-size:9px;background:#14532d;color:#86efac}.mfr{max-width:170px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}.rssi-ok{color:var(--ok)}.rssi-mid{color:var(--warn)}.rssi-low{color:var(--err)}.empty{text-align:center;color:var(--muted);padding:20px}.search-input{max-width:320px}.sort-select{width:auto}
+.settings-backdrop{position:fixed;inset:0;z-index:30;background:#020817c9;display:flex;justify-content:center;align-items:flex-start;padding:22px 12px;overflow:auto}.settings-backdrop[hidden]{display:none}.settings-dialog{width:min(760px,100%);background:#0d1828;border:1px solid #34465e;border-radius:16px;padding:16px;box-shadow:0 24px 70px #0009}.settings-heading{display:flex;justify-content:space-between;align-items:flex-start;margin:0 0 14px}.settings-heading h2{font-size:18px;margin:0}.settings-heading p{color:var(--muted);font-size:12px;margin:3px 0 0}.close-btn{background:#26364b;padding:6px 10px}.settings-card{background:#121f31;margin-bottom:10px}.settings-card h2{margin-bottom:12px}.settings-card .row{align-items:center}.settings-card .sub{margin:0}.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#111e30;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:50;font-size:12px;max-width:92vw}.toast[hidden]{display:none}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.field-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{gap:7px}header h1{font-size:15px}main{padding:12px}.settings-backdrop{padding:8px}.settings-dialog{padding:12px}.toolbar .row{width:100%}.search-input{max-width:none;flex:1}.sort-select{max-width:130px}}
+@media(max-width:420px){.field-grid,.field-grid.four{grid-template-columns:1fr}.settings-open{padding:8px 10px}}
+
+/* Settings v1.3.7: clearer groups and action footer */
+.settings-dialog{width:min(820px,100%);padding:18px}
+.settings-group{padding:16px 17px;background:linear-gradient(145deg,#142236,#111d2d);border-color:#2b3e56}
+.settings-group-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.settings-group-title h2{margin:0 0 3px;font-size:15px}
+.settings-group-title p{margin:0;color:var(--muted);font-size:11px}
+.group-mark{flex:none;color:#93c5fd;background:#1e3a5f;border:1px solid #31577f;border-radius:7px;padding:4px 7px;font-size:9px;font-weight:700;letter-spacing:.06em}
+.settings-group h3{margin:0 0 8px}
+.settings-group .section-help{margin:8px 0 0;line-height:1.5}
+.pass-row{justify-content:space-between;margin-top:10px}
+.check-label{display:flex;flex-direction:row;align-items:center;gap:8px}
+.field-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.interval-field{max-width:280px}
+.settings-actions{position:sticky;bottom:-1px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:10px 0 14px;background:#0d1828ed;border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px)}
+.settings-actions .msg{margin:0}
+@media(max-width:600px){.settings-dialog{padding:10px}.field-grid.three{grid-template-columns:1fr}.settings-actions{align-items:stretch;flex-direction:column}.settings-actions button{width:100%}.group-mark{font-size:8px}}
+
+/* Build 57: actual whitelist controls in device settings */
+.whitelist-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px;color:#dbeafe;font-size:12px}
+.settings-whitelist-list{display:grid;gap:7px}
+.whitelist-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;background:#0d1929;border:1px solid #30445e;border-radius:9px}
+.whitelist-device{display:flex;align-items:center;gap:10px;min-width:0}
+.whitelist-device>div{display:grid;gap:4px;min-width:0}.whitelist-device strong{font-size:12px}.whitelist-device code{width:max-content;max-width:100%;overflow-wrap:anywhere}
+.wl-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px #22c55e70;flex:none}
+@media(max-width:420px){.whitelist-toolbar{align-items:stretch;flex-direction:column}.whitelist-toolbar button{width:100%}.whitelist-item{align-items:flex-start}}
+
+
+/* Build 58: live ESP32 system strip in the top footer */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.system-strip{max-width:1080px;margin:0 auto;padding:10px 16px 0}
+.system-strip-head{display:flex;align-items:center;gap:9px;padding:0 2px 8px;color:var(--muted);font-size:11px}
+.system-strip-head strong{color:#dbeafe;font-size:12px;letter-spacing:.04em}
+.system-live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#86efac}
+.system-live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 7px #22c55e80}
+.system-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.system-metric{min-width:0;padding:9px 10px;background:#101c2c;border:1px solid var(--line);border-radius:9px}
+.system-metric span,.system-metric small{display:block;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.system-metric strong{display:block;margin:3px 0 1px;color:#e5edf7;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.system-metric small{font-size:9px}
+@media(max-width:800px){.system-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.system-strip{padding:8px 12px 0}.system-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.system-metric{padding:8px}.system-metric strong{font-size:13px}.grid{grid-template-columns:1fr}}
+
+
+/* Build 59: mobile layout — device rows become readable cards without horizontal scrolling */
+.system-strip-head{flex-wrap:wrap;min-width:0}
+.system-strip-head #chipModel{min-width:0;overflow-wrap:anywhere}
+.settings-dialog{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+.table-wrap{overflow:visible}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){
+  header{padding:10px 12px;gap:8px}
+  header h1{font-size:14px}
+  .brand{gap:6px;flex-wrap:wrap}
+  .ver{font-size:10px;padding:2px 6px}
+  header .settings-open{padding:9px 10px;font-size:12px}
+  main{padding:10px}
+  .card{padding:12px}
+  .system-strip{padding-left:10px;padding-right:10px}
+  .system-metrics{gap:6px}
+  .system-metric{padding:7px;min-width:0}
+  .system-metric span,.system-metric small{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  .system-metric strong{font-size:13px;white-space:normal;overflow-wrap:anywhere}
+  .toolbar{align-items:stretch}
+  .tabs{width:100%}
+  .tab{flex:1 1 auto;min-height:36px;padding:7px 8px}
+  .toolbar .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .search-input{min-width:0;width:100%}
+  .sort-select{width:auto;max-width:125px}
+  .table-wrap{border:0;overflow:visible}
+  table,tbody{display:block;width:100%}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 9px;padding:4px 10px;background:#101c2c;border:1px solid var(--line);border-radius:10px;min-width:0}
+  tbody tr.matched{background:#123526;border-color:#286044}
+  tbody td{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:start;gap:8px;padding:7px 2px;border-bottom:1px solid #26364b80;white-space:normal;min-width:0;overflow-wrap:anywhere}
+  tbody td:last-child{border-bottom:0}
+  tbody td::before{content:attr(data-label);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.03em;line-height:1.4}
+  tbody td code{max-width:100%;overflow-wrap:anywhere;white-space:normal;justify-self:start}
+  .mfr{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .badge{margin:2px 0 0;justify-self:start}
+  .actions{min-width:0}
+  .actions button{min-height:36px;white-space:normal}
+  .settings-backdrop{padding:8px}
+  .settings-dialog{width:100%;max-height:calc(100dvh - 16px);border-radius:12px;padding:10px}
+  .settings-group{padding:12px}
+  .settings-heading{gap:10px}
+  .settings-heading p{overflow-wrap:anywhere}
+  .settings-actions{padding:10px}
+}
+@media(max-width:380px){
+  header h1{font-size:13px}
+  .system-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .system-metric span{font-size:9px}
+  .system-metric strong{font-size:12px}
+  .toolbar .row{grid-template-columns:minmax(0,1fr)}
+  .sort-select{width:100%;max-width:none}
+  tbody td{grid-template-columns:72px minmax(0,1fr);gap:6px}
+  .settings-group-title{align-items:flex-start}
+}
+
+/* Build 60: viewport-first compact layout */
+html, body {height:100%; min-height:0}
+body {padding-bottom:0; overflow:hidden; display:flex; flex-direction:column; min-height:100dvh}
+header {flex:0 0 auto; padding-top:8px; padding-bottom:8px}
+.system-strip {flex:0 0 auto; padding-top:7px}
+.system-strip-head {padding-bottom:5px}
+.system-metrics {gap:5px}
+.system-metric {padding:6px 8px}
+.system-metric strong {margin:1px 0; font-size:13px}
+main {flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; gap:8px; padding-top:8px; padding-bottom:8px; overflow:hidden}
+.grid {flex:0 0 auto; gap:8px; margin:0}
+.grid .card, main > .card {padding:9px 11px; border-radius:10px}
+main > .card:last-child {flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin:0; overflow:hidden}
+h2 {font-size:13px; margin-bottom:7px}
+.label {margin-bottom:3px}
+.val {font-size:15px}
+.sub {margin-top:2px}
+main > .card:last-child > h2 {flex:0 0 auto; margin-bottom:6px}
+main > .card:last-child > .section-help {font-size:10px; line-height:1.25; margin:2px 0 5px}
+.toolbar {flex:0 0 auto; gap:6px; margin:4px 0 7px}
+.tab {padding:5px 8px; font-size:11px}
+input[type=text], input[type=password], input[type=number], select {padding:7px 9px; font-size:12px}
+.table-wrap {flex:1 1 auto; min-height:0; overflow:auto; scrollbar-width:thin}
+table {font-size:11px}
+th, td {padding:6px 8px}
+.empty {padding:12px}
+.settings-dialog {max-height:calc(100dvh - 16px); overflow-y:auto; padding:12px}
+.settings-group {padding:10px 12px; margin-bottom:7px}
+.settings-group-title {margin-bottom:7px}
+.settings-group-title h2 {font-size:13px}
+.settings-group h3 {margin:7px 0 5px}
+.settings-group .section-help {font-size:10px; line-height:1.3; margin:5px 0}
+.field-grid {gap:7px}
+.field-grid label {gap:3px; font-size:11px}
+.settings-group input {padding:7px 8px}
+.settings-actions {padding:8px 10px; margin:6px 0 8px}
+.settings-heading {margin-bottom:8px}
+.settings-heading h2 {font-size:15px}
+.settings-heading p {font-size:10px; line-height:1.25}
+.whitelist-item {padding:7px 8px}
+.whitelist-toolbar {margin:6px 0}
+.toast {bottom:8px}
+@media (min-width:701px) {
+  .system-strip, main {max-width:1080px}
+  .system-metrics {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  main > .card:last-child > .section-help#scanStatus {max-width:900px}
+  .settings-dialog {width:min(900px,calc(100vw - 24px))}
+  .settings-dialog .settings-group {display:inline-block; vertical-align:top; width:calc(50% - 5px)}
+  .settings-dialog .settings-group:nth-of-type(2n) {margin-right:6px}
+  .settings-dialog .settings-actions {display:flex}
+}
+@media (max-width:700px) {
+  header {padding:6px 10px}
+  header h1 {font-size:13px}
+  header .settings-open {padding:7px 9px}
+  .system-strip {padding:5px 10px 0}
+  .system-strip-head {font-size:9px; gap:6px; padding-bottom:4px}
+  .system-strip-head strong {font-size:10px}
+  .system-metrics {grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px}
+  .system-metric {padding:5px 6px}
+  .system-metric span,.system-metric small {font-size:8px; line-height:1.15}
+  .system-metric strong {font-size:11px}
+  main {padding:6px 8px; gap:6px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+  .grid .card {padding:7px 8px}
+  .label {font-size:9px}
+  .val {font-size:12px; gap:5px}
+  .dot {width:7px;height:7px}
+  .sub {font-size:9px}
+  main > .card:last-child {padding:8px}
+  main > .card:last-child > h2 {align-items:center; gap:5px}
+  main > .card:last-child > h2 > .row {gap:4px}
+  .btn-sm {padding:5px 7px; font-size:10px}
+  main > .card:last-child > .section-help#scanStatus {display:none}
+  main > .card:last-child > .section-help#whitelistSummary {margin:0 0 3px}
+  .toolbar {display:flex; flex-direction:column; align-items:stretch; gap:5px}
+  .tabs {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px}
+  .tab {min-width:0; padding:5px 2px; font-size:9px; line-height:1.15; border-radius:7px}
+  .toolbar .row {display:grid; grid-template-columns:minmax(0,1fr) 105px; width:100%; gap:5px}
+  .search-input {max-width:none; font-size:11px!important}
+  .sort-select {width:100%;max-width:none;font-size:10px}
+  .table-wrap {overflow:auto}
+  table, tbody {display:table;width:100%}
+  thead {display:table-header-group}
+  thead th:nth-child(3), thead th:nth-child(4) {display:none}
+  tbody tr {display:table-row; margin:0; padding:0; border:0; background:transparent}
+  tbody td {display:table-cell; padding:5px 4px; font-size:10px; white-space:normal; overflow-wrap:anywhere; border-bottom:1px solid var(--line)}
+  tbody td::before {display:none}
+  tbody td:nth-child(3), tbody td:nth-child(4) {display:none}
+  tbody td code {font-size:9px; padding:2px 3px}
+  tbody td:last-child {min-width:90px}
+  .actions {gap:3px}
+  .actions button {min-height:26px; padding:4px 6px; font-size:9px}
+  .empty {padding:8px;font-size:11px}
+  .settings-backdrop {padding:5px; align-items:stretch}
+  .settings-dialog {max-height:calc(100dvh - 10px); padding:8px; border-radius:10px}
+  .settings-group {padding:8px; margin-bottom:5px}
+  .settings-group-title p {display:none}
+  .settings-group-title {margin-bottom:5px}
+  .settings-group .section-help {font-size:9px}
+  .field-grid,.field-grid.three,.field-grid.four {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .field-grid label {font-size:10px}
+  .settings-actions {flex-direction:row;align-items:center;gap:6px}
+  .settings-actions button {width:auto;white-space:nowrap}
+  .settings-actions .msg {font-size:9px}
+  .settings-heading p {display:none}
+  .whitelist-toolbar {margin:4px 0}
+  .whitelist-item {padding:5px 6px}
+  .whitelist-device strong {font-size:10px}
+  .whitelist-device code {font-size:9px}
+}
+@media (max-width:380px) {
+  .system-metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .system-metric small {display:none}
+  .toolbar .row {grid-template-columns:minmax(0,1fr) 88px}
+  main > .card:last-child > h2 > .row {flex-wrap:nowrap}
+  main > .card:last-child > h2 {font-size:12px}
+  .settings-actions .msg {max-width:42%;overflow-wrap:anywhere}
+}
+
+
+
+/* v1.4.1 — settings dialog fit and responsive layout */
+.settings-backdrop{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  padding:10px;overflow:hidden;
+  background:rgba(2,8,18,.78);
+}
+.settings-backdrop[hidden]{display:none}
+.settings-dialog{
+  box-sizing:border-box;width:min(1040px,100%);
+  max-height:calc(100dvh - 20px);min-height:0;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;align-items:start;gap:8px;
+  padding:10px;scrollbar-width:thin;
+}
+.settings-heading,.settings-actions{grid-column:1/-1;min-width:0}
+.settings-heading{margin:0 0 2px;gap:8px}
+.settings-heading h2{font-size:16px;margin:0}
+.settings-heading p{font-size:10px;line-height:1.25;margin:3px 0 0}
+.settings-group{
+  box-sizing:border-box;display:block!important;width:100%!important;
+  min-width:0;margin:0!important;padding:9px 10px;
+}
+.settings-group-title{gap:6px;margin-bottom:7px}
+.settings-group-title h2{font-size:12px;line-height:1.2}
+.settings-group-title p{font-size:9px;line-height:1.2}
+.group-mark{font-size:8px;padding:3px 5px}
+.settings-group h3{font-size:11px;margin:0 0 5px}
+.settings-group .section-help{font-size:9px;line-height:1.3;margin:5px 0 0}
+.settings-group .field-grid{gap:6px}
+.settings-group label{font-size:10px;gap:3px}
+.settings-group input{box-sizing:border-box;min-width:0;width:100%;padding:6px 7px;font-size:11px}
+.settings-group .row{gap:6px;flex-wrap:wrap}
+.settings-group .pass-row{margin-top:6px}
+.settings-group .check-label{display:flex;align-items:center;gap:5px}
+.settings-group .check-label input{width:auto}
+.whitelist-toolbar{gap:6px;margin:6px 0 5px;font-size:10px}
+.settings-whitelist-list{gap:4px}
+.whitelist-item{padding:5px 6px;gap:6px}
+.whitelist-device{gap:6px}
+.whitelist-device strong{font-size:10px}
+.whitelist-device code{font-size:9px}
+.settings-group .msg{font-size:9px;margin-top:5px}
+.settings-actions{
+  position:sticky;bottom:0;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:7px 9px;margin:0;
+  background:#0d1828f5;border:1px solid var(--line);
+  border-radius:9px;backdrop-filter:blur(10px);
+}
+.settings-actions .msg{font-size:10px;min-width:0}
+.settings-actions button{flex:none;padding:7px 10px;font-size:11px}
+@media(max-width:700px){
+  .settings-backdrop{align-items:flex-start;padding:5px}
+  .settings-dialog{
+    width:100%;max-height:calc(100dvh - 10px);
+    grid-template-columns:minmax(0,1fr);gap:5px;padding:7px;
+    border-radius:10px;
+  }
+  .settings-heading{padding:1px 0 3px}
+  .settings-heading h2{font-size:14px}
+  .settings-heading p{font-size:9px}
+  .settings-group{padding:7px 8px}
+  .settings-group-title{margin-bottom:5px}
+  .settings-group-title p{display:none}
+  .settings-group .field-grid,
+  .settings-group .field-grid.three,
+  .settings-group .field-grid.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .settings-group .section-help{font-size:8px;line-height:1.25}
+  .settings-actions{gap:6px;padding:6px 7px}
+  .settings-actions .msg{font-size:9px}
+  .settings-actions button{font-size:10px;padding:7px 8px}
+}
+@media(max-width:360px){
+  .settings-group .field-grid,
+  .settings-group .field-grid.three,
+  .settings-group .field-grid.four{grid-template-columns:minmax(0,1fr)}
+  .settings-actions{align-items:stretch;flex-direction:column}
+  .settings-actions button{width:100%}
+}
+
+/* Compact Presence & MQTT cards */
+.grid{grid-template-columns:repeat(2,minmax(0,220px));gap:8px;margin-bottom:10px}
+.grid .card{padding:6px 10px;border-radius:9px}
+.grid .label{font-size:10px;margin-bottom:2px}
+.grid .val{font-size:13px;gap:6px}
+.grid .sub{font-size:10px;margin-top:1px;line-height:1.2}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Ultra-compact Settings dialog (fits on mobile screen) */
+.settings-backdrop{padding:6px !important}
+.settings-dialog{padding:8px !important;border-radius:10px !important}
+.settings-heading{margin:0 0 4px !important}
+.settings-heading h2{font-size:13px !important}
+.settings-heading p{display:none !important}
+.settings-dialog .settings-group{padding:5px 7px !important;margin-bottom:4px !important;border-radius:8px !important}
+.settings-dialog .settings-group-title{margin-bottom:3px !important;gap:4px !important}
+.settings-dialog .settings-group-title h2{font-size:11px !important;margin:0 !important}
+.settings-dialog .settings-group-title p{display:none !important}
+.settings-dialog .group-mark{padding:1px 4px !important;font-size:7px !important}
+.settings-dialog .whitelist-toolbar{margin:2px 0 !important;font-size:10px !important}
+.settings-dialog .whitelist-toolbar button{padding:3px 7px !important;font-size:10px !important}
+.settings-dialog .settings-whitelist-list{gap:3px !important}
+.settings-dialog .settings-whitelist-list .empty{padding:3px 4px !important;font-size:10px !important}
+.settings-dialog .whitelist-item{padding:4px 6px !important}
+.settings-dialog .msg{margin-top:2px !important;font-size:9px !important;min-height:0 !important}
+.settings-dialog .field-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:4px !important}
+.settings-dialog .field-grid.three{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:4px !important}
+.settings-dialog .field-grid.mqtt-top-row{grid-template-columns:minmax(0,1fr) 64px 58px !important;gap:4px !important}
+.settings-dialog label{font-size:9px !important;gap:1px !important}
+.settings-dialog input[type=text],
+.settings-dialog input[type=password],
+.settings-dialog input[type=number]{padding:3px 6px !important;font-size:11px !important;border-radius:5px !important}
+.settings-dialog .pass-row{margin-top:3px !important;font-size:9px !important}
+.settings-dialog .section-help{display:none !important}
+.settings-dialog .interval-field{max-width:100% !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;gap:6px !important}
+.settings-dialog .interval-field input{max-width:90px !important}
+.settings-dialog .settings-actions{padding:4px 6px !important;margin:4px 0 !important;gap:6px !important;flex-direction:row !important;align-items:center !important;border-radius:8px !important}
+.settings-dialog .settings-actions button{padding:4px 8px !important;font-size:10px !important;width:auto !important;white-space:nowrap !important}
+.settings-dialog .settings-group:last-child .row{flex-wrap:nowrap !important;gap:4px !important}
+.settings-dialog .settings-group:last-child button{flex:1 !important;padding:4px 6px !important;font-size:10px !important;white-space:nowrap !important}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="ver" id="fwVer">vDEMO</span></div>
+  <div class="header-badges" aria-label="Состояние ESP32">
+    <span class="hdr-badge" title="Свободная RAM"><strong id="sysFreeHeap">—</strong></span>
+    <span class="hdr-badge" title="Аптайм"><strong id="sysUptime">—</strong></span>
+    <span class="hdr-badge" title="Память прошивки"><strong id="sysSketchFree">—</strong></span>
+    <button class="hdr-icon-btn" id="fullscreenBtn" type="button" title="На весь экран" aria-label="На весь экран">⛶</button>
+    <button class="hdr-icon-btn" type="button" title="Настройки" aria-label="Настройки" aria-haspopup="dialog">⚙</button>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <div class="card">
+      <div class="val"><span class="dot dot-err" id="stateDot"></span><span id="stateText">—</span></div>
+      <div class="sub" id="rssiSub">RSSI: —</div>
+    </div>
+    <div class="card">
+      <div class="val"><span class="dot dot-err" id="mqttDot"></span><span id="mqttText">—</span></div>
+      <div class="sub" id="mqttSub">broker — · topic — · rc: —</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span class="row">
+        <button class="btn-ok btn-sm" id="scanBleBtn" type="button" style="display:inline-flex;visibility:visible;opacity:1">⌕ Сканировать BLE</button>
+        <button class="btn-ok btn-sm" id="restoreAllBtn" style="display:none">Вернуть все</button>
+        <button class="btn-sec btn-sm" title="Очищает буфер на ESP32 (устройства появятся снова при новом скане)">Очистить буфер</button>
+      </span>
+    </h2>
+    <p class="section-help" id="whitelistSummary">Белый список: загружается…</p>
+    <p class="section-help" id="scanStatus">Обычный режим: таблица результатов ручного поиска пуста, мониторинг устройств из белого списка продолжает работать. Для поиска новых устройств нажмите зелёную кнопку «Сканировать BLE» (30 секунд).</p>
+    <div class="toolbar">
+      <div class="tabs" id="filterTabs">
+        <button class="tab active" data-filter="all">Все (<span id="cntAll">0</span>)</button>
+        <button class="tab" data-filter="named">С именем (<span id="cntNamed">0</span>)</button>
+        <button class="tab" data-filter="active">Активные ≤30с (<span id="cntActive">0</span>)</button>
+        <button class="tab" data-filter="hidden">Скрытые (<span id="cntHidden">0</span>)</button>
+      </div>
+      <div class="row">
+        <input type="text" id="searchBox" class="search-input" placeholder="Поиск MAC / имя / MFR / UUID">
+        <select id="sortBy" class="sort-select">
+          <option value="rssi">Сорт: RSSI</option>
+          <option value="age">Сорт: свежие</option>
+          <option value="name">Сорт: имя</option>
+        </select>
+        <span class="section-help" id="devCount">0/0</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>MAC</th><th>Имя</th><th>MFR (HEX)</th><th>UUID</th><th>RSSI</th><th>Возраст</th><th>Белый список / действия</th></tr>
+        </thead>
+        <tbody id="devicesBody"></tbody>
+      </table>
+      <div class="empty" id="emptyMsg" style="display:none">Устройств не найдено.</div>
+    </div>
+  </div>
+</main>
+
+<div class="settings-backdrop" id="settingsBackdrop" hidden>
+  <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-heading"><div><h2 id="settingsTitle">Настройки устройства</h2><p>Выберите часы в результатах BLE-поиска и добавьте по MAC-адресу. Имя используется только для подписи.</p></div><button class="close-btn" type="button" aria-label="Закрыть">✕</button></div>
+
+  <div class="card settings-card settings-group">
+    <div class="settings-group-title"><div><h2>1. MQTT</h2></div><span class="group-mark">MQTT</span></div>
+    <div class="field-grid mqtt-top-row">
+      <label>Адрес брокера<input type="text" id="mqttBroker" placeholder="broker.emqx.io"></label>
+      <label>Порт<input type="number" id="mqttPort" min="1" max="65535" placeholder="1883"></label>
+      <label>Инт., с<input type="number" id="publishIntervalSec" min="10" max="86400" step="5" placeholder="60"></label>
+    </div>
+    <div class="field-grid" style="margin-top:4px">
+      <label>Топик ON/OFF<input type="text" id="mqttTopic" placeholder="shaman/ble"></label>
+      <label>Топик статуса<input type="text" id="mqttStatusTopic" placeholder="shaman/ble/status"></label>
+    </div>
+    <div class="field-grid" style="margin-top:4px">
+      <label>Пользователь<input type="text" id="mqttUser" autocomplete="username"></label>
+      <label>Пароль<input type="password" id="mqttPass" autocomplete="new-password"></label>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <label><input type="checkbox" id="clearMqttPass"> Очистить сохранённый пароль</label>
+      <span class="section-help" id="mqttPassNote">Пароль не задан.</span>
+    </div>
+    <p class="msg" id="configMsg" hidden></p>
+  </div>
+
+  <div class="card settings-card settings-group">
+    <div class="settings-group-title"><div><h2>2. Присутствие и BLE</h2><p>Правила определения ухода и диагностические параметры сигнала.</p></div><span class="group-mark">PRESENCE</span></div>
+    <div class="field-grid three">
+      <label>Уход, сек<input type="number" id="leaveTimeoutSec" min="1" max="86400" placeholder="300"></label>
+      <label>RSSI вход<input type="number" id="rssiEnter" min="-127" max="0" placeholder="−70"></label>
+      <label>RSSI выход<input type="number" id="rssiExit" min="-127" max="0" placeholder="−80"></label>
+    </div>
+    <p class="section-help">RSSI — только справочная диагностика и не блокирует присутствие. Вход подтверждается двумя пакетами; при потере пакетов сначала включается EXITING, затем по таймауту — ABSENT.</p>
+  </div>
+
+  <div class="settings-actions">
+    <div class="msg" id="mqttMsg">Настройки загружены из памяти ESP32.</div>
+    <button class="btn-ok" id="saveMqttBtn">Сохранить все настройки</button>
+  </div>
+
+  <div class="card settings-card settings-group">
+    <div class="settings-group-title"><div><h2>3. Обслуживание</h2><p>Диагностика соединения и перезапуск контроллера.</p></div><span class="group-mark">SYSTEM</span></div>
+    <div class="row"><button class="btn-sec btn-sm">Проверить / переподключить MQTT</button><button class="btn-danger btn-sm">Перезагрузить ESP32</button></div>
+  </div>
+  </section>
+</div>
+
+<div class="toast" id="undoToast" hidden>
+  <span id="undoText">Устройство скрыто</span>
+  <button class="btn-ok btn-sm">Вернуть</button>
+</div>
+
+  <script src="demo.js?v=1" defer></script>
+</body>
+</html>
