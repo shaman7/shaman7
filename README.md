@@ -10,8 +10,11 @@
 
 <div align="center">
 
-<a href="https://shaman7.github.io/shaman7/">
-  <img src="https://img.shields.io/badge/%F0%9F%A7%AD%20%D0%92%D0%B8%D1%82%D1%80%D0%B8%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%BE%D0%B2-shaman7.github.io-58A6FF?style=for-the-badge&logo=githubpages&logoColor=white" alt="Витрина проектов" />
+<a href="https://shaman7.github.io/portfolio/">
+  <img src="https://img.shields.io/badge/%F0%9F%96%BC%20%D0%92%D0%98%D0%A2%D0%A0%D0%98%D0%9D%D0%90%20%D0%9F%D0%A0%D0%9E%D0%95%D0%9A%D0%A2%D0%9E%D0%92-58A6FF?style=for-the-badge&logo=githubpages&logoColor=white" alt="Посмотреть витрину проектов" />
+</a>
+<a href="https://github.com/shaman7?tab=repositories">
+  <img src="https://img.shields.io/badge/%E2%9A%99%20%D0%98%D0%A1%D0%A5%D0%9E%D0%94%D0%9D%D0%98%D0%9A%D0%98%20%D0%98%20%D0%A0%D0%90%D0%97%D0%A0%D0%90%D0%91%D0%9E%D0%A2%D0%9A%D0%90-238636?style=for-the-badge&logo=github&logoColor=white" alt="Репозитории и исходный код" />
 </a>
 
 </div>
@@ -59,7 +62,7 @@
 
 ## 📌 Публичные проекты
 
-Подробный обзор всех проектов с иллюстрациями — на **[странице проектов](https://shaman7.github.io/shaman7/)**.
+Подробный обзор всех проектов с иллюстрациями — на **[странице проектов](https://shaman7.github.io/portfolio/)**.
 
 | Проект | Что это |
 |---|---|
